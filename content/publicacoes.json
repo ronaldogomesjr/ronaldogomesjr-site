@@ -366,6 +366,17 @@
       "visivel": true,
       "destaque": false,
       "ordem": 1795611225814
+    },
+    {
+      "tipo": "artigo",
+      "ano": "2026",
+      "titulo": "Do acesso à agência: justiça sociotécnica e percepções docentes sobre IA generativa na educação linguística",
+      "autores": "Ronaldo Corrêa GOMES JUNIOR; Carlos Henrique Rodrigues VALADARES",
+      "veiculo": "Veredas: Revista de Estudos Linguísticos",
+      "link": "https://periodicos.ufjf.br/index.php/veredas/article/view/53099",
+      "visivel": true,
+      "destaque": false,
+      "ordem": 1796989784136
     }
   ]
 }
