@@ -2475,3 +2475,63 @@ body:has(.concept-page) .concept-page a:focus-visible { outline-color: #fffdf7; 
 @media (prefers-reduced-motion: reduce) {
   body .main-nav a::after, body .keyword { transition: none; }
 }
+
+/* Refinamento A.1 — abertura: escala pela coluna e arte sem deformação. */
+body .hero-editorial {
+  grid-template-areas: "keywords system" "intro system";
+}
+body .hero-keywords {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+body .hero-keywords .keyword {
+  font-size: clamp(1.4rem, 3.75vw, 3.625rem) !important;
+  max-width: 100%;
+}
+body .hero-keywords .keyword span {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  max-width: none;
+}
+@supports (font-size: 1cqi) {
+  body .hero-keywords .keyword {
+    font-size: clamp(1rem, 10.4cqi, 3.625rem) !important;
+  }
+}
+body .hero-system.hero-network {
+  width: min(100%, 590px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  align-self: center;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+body .hero-system.hero-network .network-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (max-width: 980px) {
+  body .hero-editorial {
+    grid-template-areas: "keywords" "system" "intro";
+    grid-template-rows: auto auto auto;
+  }
+  body .hero-keywords .keyword {
+    font-size: clamp(1.4rem, 6.5vw, 3.625rem) !important;
+  }
+  @supports (font-size: 1cqi) {
+    body .hero-keywords .keyword {
+      font-size: clamp(1rem, 10.4cqi, 3.625rem) !important;
+    }
+  }
+  body .hero-system.hero-network {
+    width: min(100%, 460px);
+  }
+}

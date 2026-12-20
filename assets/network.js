@@ -43,12 +43,16 @@
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(320, rect.width);
-      height = Math.max(320, rect.height);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (rect.width <= 0 || rect.height <= 0) return;
+      if (Math.abs(rect.width - width) < 0.5 &&
+          Math.abs(rect.height - height) < 0.5 && nextDpr === dpr) return;
+      dpr = nextDpr;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
       const count = width < 520 ? 26 : 44;
       nodes = Array.from({ length: count }, (_, index) => createNode(width, height, index));
@@ -175,11 +179,15 @@
 
     resize();
     window.addEventListener('resize', resize);
+    // O tamanho pode mudar após o carregamento das fontes e do conteúdo.
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (observer) observer.observe(canvas);
     raf = requestAnimationFrame(draw);
 
     return function destroy() {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      if (observer) observer.disconnect();
     };
   }
 
