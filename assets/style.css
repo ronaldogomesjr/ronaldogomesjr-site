@@ -1,17 +1,25 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap');
+/* Fontes locais — Lora e Inter, SIL Open Font License (assets/fonts). */
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_400Regular.woff') format('woff'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_700Bold.woff') format('woff'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_400Regular_Italic.woff') format('woff'); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_700Bold_Italic.woff') format('woff'); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_400Regular.woff') format('woff'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_700Bold.woff') format('woff'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_400Regular_Italic.woff') format('woff'); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_700Bold_Italic.woff') format('woff'); font-style: italic; font-weight: 700; font-display: swap; }
 
 :root {
-  --bg: #fefdf9;
-  --ink: #242526;
-  --muted: #4f514e;
-  --line: rgba(36, 37, 38, 0.11);
-  --sage: #879579;
-  --teal: #245f6b;
-  --sand: #c79f69;
-  --paper: #f7f4ec;
-  --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --serif: 'Literata', Georgia, serif;
+  --bg: #faf9f6;
+  --ink: #1c2927;
+  --muted: #47534f;
+  --line: #d8ded7;
+  --sage: #687d64;
+  --teal: #255a60;
+  --sand: #a47744;
+  --paper: #f0f2ed;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'Lora', Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -2097,4 +2105,373 @@ body .keyword {
   body .keyword {
     font-size: clamp(1.78rem, 8vw, 2.55rem) !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Evolução editorial — dezembro 2026
+   Apenas apresentação. Estrutura, conteúdo, links, CMS e artes preservados.
+   -------------------------------------------------------------------------- */
+:root {
+  --gutter: clamp(24px, 5vw, 88px);
+  --content-width: 1440px;
+  --header-height: 78px;
+  --body-size: 1.0625rem;
+  --label-size: .875rem;
+  --section-rule: #c2cbc2;
+}
+
+html { scroll-padding-top: calc(var(--header-height) + 16px); }
+body { font-size: var(--body-size); line-height: 1.7; }
+a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+/* Header e navegação: marca discreta, mas com maior presença e legibilidade. */
+body .site-header {
+  min-height: var(--header-height);
+  padding: 17px var(--gutter);
+  gap: 28px;
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+body .brand { flex: 0 0 auto; gap: 13px; }
+body .brand-dots { gap: 5px; }
+body .brand-dots span { width: 8px; height: 8px; }
+body .brand-name {
+  font-family: var(--serif) !important;
+  font-size: 1.28rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -.055em !important;
+}
+body .main-nav {
+  gap: clamp(13px, 1.45vw, 25px);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+}
+body .main-nav a { opacity: 1; color: var(--muted); white-space: nowrap; }
+body .main-nav a:hover { color: var(--teal); transform: none; }
+body .main-nav a:not(.lang-link) { padding-block: 10px; position: relative; }
+body .main-nav a:not(.lang-link)::after {
+  content: ""; display: block; position: absolute; bottom: 3px;
+  left: 0; right: 0; height: 2px; background: var(--teal);
+  transform: scaleX(0); transform-origin: left; transition: transform .2s ease;
+}
+body .main-nav a:hover::after, body .main-nav a:focus-visible::after { transform: scaleX(1); }
+body .main-nav .lang-link {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  letter-spacing: .035em;
+}
+body .main-nav .lang-link:hover { background-color: var(--paper); }
+body .menu-toggle { width: 44px; height: 44px; padding: 7px; }
+body .menu-toggle span { width: 28px; height: 2px; margin: 6px 0; }
+
+/* Home: hierarquia ampliada, leitura em largura editorial e a arte original. */
+body .home-shell {
+  width: 100%; max-width: var(--content-width); margin-inline: auto;
+  min-height: auto;
+  padding: calc(var(--header-height) + 62px) var(--gutter) 60px;
+}
+body .hero-editorial {
+  min-height: max(570px, calc(100svh - 270px));
+  grid-template-columns: minmax(0, 1fr) minmax(0, .93fr);
+  grid-template-rows: min-content min-content;
+  column-gap: clamp(32px, 5vw, 84px);
+  row-gap: 26px;
+  align-content: center;
+  align-items: center;
+}
+body .hero-keywords { align-self: end; }
+body .keyword-list { gap: 9px; }
+body .keyword {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.85rem, 4.1vw, 4.35rem) !important;
+  line-height: 1.11; letter-spacing: -.05em; gap: 17px;
+  max-width: 100%;
+  align-items: baseline;
+}
+body .keyword span { white-space: normal; overflow-wrap: normal; min-width: 0; }
+body .keyword i { width: 11px; height: 11px; position: relative; top: -.12em; }
+body .keyword:hover { transform: translateX(4px); color: var(--teal); opacity: 1; }
+body .keyword:hover i { width: 11px; border-radius: 50%; }
+body .intro-copy { max-width: 620px; border-top: 1px solid var(--section-rule); padding-top: 25px; }
+body .intro-copy p {
+  max-width: 61ch;
+  font-size: var(--body-size) !important;
+  line-height: 1.68 !important;
+  margin-bottom: 1.05em;
+  color: var(--muted) !important;
+}
+body .intro-copy p:last-child { margin-bottom: 0; }
+body .hero-system.hero-network { align-self: stretch; min-height: 550px; }
+body .network-canvas { inset: 0; width: 100%; height: 100%; }
+
+/* Páginas internas: uma escala tipográfica coerente e uma grade editorial. */
+body .page-shell {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: calc(var(--header-height) + 60px) var(--gutter) 80px !important;
+  min-height: calc(100svh - 99px);
+}
+body .page-hero {
+  max-width: 870px;
+  margin-bottom: 49px;
+}
+body .page-hero h1 {
+  margin-bottom: 19px;
+  font-size: clamp(2.65rem, 4.1vw, 3.9rem) !important;
+  line-height: 1.11;
+  font-weight: 400 !important;
+  letter-spacing: -.05em !important;
+  overflow-wrap: break-word;
+}
+body .page-hero p {
+  max-width: 70ch;
+  font-family: var(--sans) !important;
+  font-size: clamp(1.06rem, 1.4vw, 1.20rem) !important;
+  line-height: 1.65 !important;
+  color: var(--muted) !important;
+}
+body .section-list, body .publication-list { border-top: 1px solid var(--section-rule); }
+body .section-row, body .publication-entry {
+  border-bottom: 1px solid var(--line);
+  padding: 28px 0;
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, .32fr) minmax(0, 1fr);
+  align-items: start;
+}
+body .section-row > *, body .publication-entry > * { min-width: 0; }
+body .section-row h2, body .publication-entry > h2,
+body .supervision-student h2, body .textbook-row .textbook-heading > h2 {
+  font-family: var(--sans) !important;
+  font-size: .96rem !important;
+  font-weight: 700 !important;
+  line-height: 1.48 !important;
+  letter-spacing: .005em !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere;
+  color: var(--ink) !important;
+}
+body .section-row p, body .publication-entry p,
+body .publication-authors, body .publication-source,
+body .publication-meta, body .supervision-years, body .item-meta,
+body .cms-message {
+  font-size: var(--body-size) !important;
+  line-height: 1.72 !important;
+  color: var(--muted) !important;
+  overflow-wrap: anywhere;
+}
+body .section-row p + p, body .publication-entry p + p { margin-top: .6em; }
+body .section-row .publication-title, body .publication-entry .publication-title,
+body .section-row .supervision-work-title, body .section-row .academic-book-title {
+  font-family: var(--serif) !important;
+  font-size: 1.24rem !important;
+  line-height: 1.42 !important;
+  letter-spacing: -.022em;
+  color: var(--ink) !important;
+}
+body .section-row .publication-title strong,
+body .publication-entry .publication-title strong,
+body .section-row .supervision-work-title strong,
+body .section-row .academic-book-title strong {
+  font-size: inherit !important; line-height: inherit; font-weight: 400;
+}
+body .publication-details .publication-authors { margin-top: 9px; }
+body .publication-details .publication-source, body .section-row .item-meta,
+body .publication-details .academic-book-meta, body .supervision-student .supervision-years {
+  font-size: .9375rem !important; line-height: 1.55 !important; color: var(--muted) !important;
+}
+body .supervision-student .supervision-years { letter-spacing: .02em; }
+body .section-row a, body .publication-entry a, body .supervision-access-link,
+body .textbook-link-label, body .academic-book-access {
+  font-size: var(--label-size); font-weight: 700;
+  letter-spacing: .015em; line-height: 1.6;
+  text-transform: none; color: var(--teal);
+  text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(37, 90, 96, .45); text-underline-offset: 4px;
+}
+body .section-row a:hover, body .publication-entry a:hover {
+  text-decoration-color: currentColor; color: var(--ink);
+}
+body .section-row .download-button {
+  border-color: #aabbb6; border-radius: 3px;
+  padding: 10px 17px; background: transparent; text-decoration: none;
+}
+body .section-row .download-button:hover { background: var(--paper); }
+body .supervision-group { margin: 0 0 52px; }
+body .supervision-group-title, body .research-groups-section > h2.networks-section-title {
+  font-family: var(--serif) !important;
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.045em !important;
+  margin: 0 0 18px !important;
+}
+body .research-group-item h3 {
+  font-family: var(--serif); font-size: 1.2rem; font-weight: 400;
+  line-height: 1.45; letter-spacing: -.025em;
+}
+body .research-group-item { border-bottom-color: var(--line); }
+body .section-row .academic-book-cover, body .textbook-link-thumb, body .textbook-cover,
+body .content-thumb {
+  border-radius: 3px;
+  box-shadow: 0 5px 16px rgba(28, 41, 39, .12);
+}
+body .textbook-links-grid {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 140px));
+  gap: 24px;
+}
+body .textbook-link-thumb { width: 100%; object-fit: contain; }
+body .textbook-link-label { overflow-wrap: anywhere; }
+body .page-hero.about-page-hero { gap: clamp(34px, 6vw, 90px); align-items: center; }
+body .about-photo-frame {
+  width: clamp(190px, 22vw, 280px);
+  border: 1px solid var(--line);
+  margin: 0;
+}
+body .site-footer {
+  min-height: 99px;
+  padding: 30px var(--gutter);
+  gap: 16px 28px;
+  align-items: center;
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--muted);
+  font-size: .8125rem;
+  letter-spacing: .055em;
+  font-weight: 700;
+}
+body .site-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Refinamento editorial: o título conserva protagonismo nas referências;
+   autores e dados bibliográficos passam a ter peso visual menor. */
+body .publication-details .publication-authors {
+  font-size: .96875rem !important;
+  line-height: 1.6 !important;
+}
+body .publication-details .publication-source {
+  margin-top: 3px;
+}
+body .section-row .publication-details,
+body .section-row .supervision-work,
+body .section-row .textbook-content {
+  max-width: 100%;
+}
+body .section-row > div > p:not(.publication-title):not(.supervision-work-title) {
+  max-width: 90ch;
+}
+body .section-row a:focus-visible {
+  text-decoration-color: currentColor;
+}
+@media (min-width: 981px) {
+  body .cms-list[data-cms="publicacoes"] .section-row {
+    grid-template-columns: minmax(105px, .20fr) minmax(0, 1fr);
+  }
+  body .cms-list[data-cms="publicacoes"] .section-row > h2 {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted) !important;
+    padding-top: 2px;
+  }
+}
+
+/* Conceptual pages: maintain the original color-coded artwork, with a stronger
+   background contrast and a shared editorial hierarchy. */
+html:has(.design-page) { --design-bg: #52664f; --design-text: #fffdf7; --design-text-soft: #f6f7ef; }
+html:has(.tech-page) { --tech-bg: #315966; --tech-bg-deep: #294b56; --tech-text: #fffdf7; --tech-text-soft: #f2f6f6; }
+html:has(.language-page) { --language-bg: #795534; --language-bg-deep: #694b31; --language-text: #fffdf7; --language-text-soft: #fff9ed; }
+body .concept-page .concept-copy.page-hero h1 {
+  font-size: clamp(3rem, 5.15vw, 5.45rem) !important;
+  line-height: 1.06 !important; letter-spacing: -.055em !important;
+  margin-bottom: 24px !important;
+  font-weight: 400 !important;
+  width: auto;
+}
+body .concept-page .concept-copy.page-hero p {
+  font-family: var(--sans) !important;
+  font-size: var(--body-size) !important;
+  line-height: 1.74 !important;
+}
+body .concept-page .concept-perspective-heading h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2rem) !important;
+  line-height: 1.25 !important;
+}
+body .concept-page .concept-perspective-copy {
+  font-size: var(--body-size) !important;
+  line-height: 1.75 !important;
+}
+body:has(.concept-page) .site-footer {
+  background: transparent !important; border-color: rgba(255,255,255,.28);
+}
+body:has(.concept-page) .concept-page a:focus-visible { outline-color: #fffdf7; }
+
+/* Compact navigation across tablet and mobile; original menu JS unchanged. */
+@media (max-width: 1200px) {
+  :root { --header-height: 72px; }
+  body .site-header {
+    position: sticky; top: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    min-height: var(--header-height);
+    padding: 12px var(--gutter); gap: 10px 20px;
+  }
+  body .menu-toggle { display: block; justify-self: end; }
+  body .main-nav {
+    display: none; grid-column: 1 / -1;
+    flex-direction: column; align-items: stretch;
+    gap: 0; padding: 7px 0 10px; max-height: 68vh; overflow-y: auto;
+    font-size: .875rem;
+  }
+  body .main-nav.open { display: flex; }
+  body .main-nav a:not(.lang-link) { padding: 11px 0; }
+  body .main-nav .lang-link { align-self: flex-start; margin-top: 8px; }
+  body .main-nav a:not(.lang-link)::after { display: none; }
+  body .home-shell, body .page-shell { padding-top: 46px !important; }
+}
+@media (min-width: 981px) and (max-width: 1200px) {
+  body .hero-editorial { min-height: 580px; }
+  body .keyword { font-size: clamp(2.45rem, 4.15vw, 3.2rem) !important; }
+  body .concept-page { padding-top: 52px !important; }
+}
+@media (max-width: 980px) {
+  body .home-shell { padding-bottom: 44px; }
+  body .hero-editorial { min-height: auto; grid-template-columns: 1fr; grid-template-rows: auto; gap: 28px; }
+  body .keyword-list { gap: 10px; }
+  body .keyword { font-size: clamp(2.5rem, 6.4vw, 4.1rem) !important; }
+  body .hero-system.hero-network { min-height: clamp(250px, 46vw, 370px); }
+  body .intro-copy { max-width: 100%; padding-top: 22px; }
+  body .intro-copy p { max-width: 68ch; }
+  body .page-shell { padding-bottom: 58px !important; }
+  body .page-hero { margin-bottom: 35px; }
+  body .section-row, body .publication-entry { grid-template-columns: 1fr; gap: 12px; padding: 23px 0; }
+  body .concept-page .concept-copy.page-hero h1 { font-size: clamp(2.8rem, 8vw, 4.5rem) !important; }
+  body .concept-page .concept-copy.page-hero p { max-width: 65ch !important; }
+  body .site-footer { padding-block: 24px; font-size: .8125rem; }
+}
+@media (max-width: 560px) {
+  :root { --gutter: 22px; --body-size: 1rem; }
+  body .brand-name { font-size: 1.16rem !important; }
+  body .brand-dots span { width: 7px; height: 7px; }
+  body .home-shell, body .page-shell { padding-top: 33px !important; }
+  body .keyword { font-size: clamp(1.70rem, 7.3vw, 2.65rem) !important; gap: 10px; line-height: 1.15; max-width: 100%; }
+  body .keyword i, body .keyword:hover i { width: 8px; height: 8px; }
+  body .keyword span { max-width: 100%; white-space: normal; }
+  body .keyword:hover { transform: none; }
+  body .hero-editorial { gap: 20px; }
+  body .hero-system.hero-network { min-height: clamp(235px, 62vw, 300px); }
+  body .page-hero h1 { font-size: clamp(2.2rem, 9.1vw, 3.1rem) !important; }
+  body .page-hero p { font-size: 1.0625rem !important; }
+  body .concept-page .concept-copy.page-hero h1 { font-size: clamp(2.45rem, 10vw, 3.6rem) !important; }
+  body .section-row h2, body .textbook-row .textbook-heading > h2 { font-size: .95rem !important; }
+  body .section-row .publication-title, body .section-row .supervision-work-title { font-size: 1.125rem !important; }
+  body .textbook-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 340px; gap: 20px; }
+  body .site-footer { gap: 12px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .main-nav a::after, body .keyword { transition: none; }
 }
