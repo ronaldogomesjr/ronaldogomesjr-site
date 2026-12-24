@@ -98,3 +98,8 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
 .mae-chega .concept-page :is(.concept-copy h1, .concept-copy p, .concept-perspective) { opacity: 0; animation: texto-aparece .4s 4.5s forwards; }
 .mae-chega .concept-page :is(.concept-copy h1, .concept-copy p, .concept-perspective).ja-aparece { opacity: 1; animation: none; transition: opacity .45s; }
 @keyframes texto-aparece { to { opacity: 1; } }
+
+/* Seletor, só nesta prévia */
+.opcoes-mae { position: fixed; z-index: 95; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; width: max-content; max-width: calc(100vw - 16px); padding: 4px; overflow-x: auto; background: #faf9f6; border-radius: 8px; }
+.opcoes-mae button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: #1c2825; font: 400 15px/1 var(--sans); cursor: pointer; }
+.opcoes-mae button[aria-pressed=true] { background: #1c2825; color: #faf9f6; }
