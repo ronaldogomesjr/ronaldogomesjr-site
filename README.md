@@ -85,7 +85,7 @@ Arquivos antigos sem referência foram removidos na limpeza v94. Não crie novas
 
 ## Tipografia e versões clara e escura
 
-Os seis tamanhos de fonte e as cores da versão escura ficam no fim de `assets/style.css`. A versão clara é a padrão; o botão do cabeçalho troca a versão e guarda a escolha no navegador. O build insere o botão e o carregamento inicial do tema; o clique fica em `assets/site.js`.
+O site usa Andada Pro (títulos) e Rosario (texto); o painel continua com Lora e Inter. Os seis tamanhos de fonte e as cores da versão escura ficam no fim de `assets/style.css`. A versão clara é a padrão; o botão do cabeçalho troca a versão e guarda a escolha no navegador. O build insere o botão e o carregamento inicial do tema; o clique fica em `assets/site.js`.
 
 ## Painel de conteúdo
 

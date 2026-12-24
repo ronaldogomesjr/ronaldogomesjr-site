@@ -1,13 +1,22 @@
 
-/* Fontes locais — Lora e Inter, SIL Open Font License (assets/fonts). */
-@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_400Regular.woff') format('woff'); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_700Bold.woff') format('woff'); font-style: normal; font-weight: 700; font-display: swap; }
-@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_400Regular_Italic.woff') format('woff'); font-style: italic; font-weight: 400; font-display: swap; }
-@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_700Bold_Italic.woff') format('woff'); font-style: italic; font-weight: 700; font-display: swap; }
-@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_400Regular.woff') format('woff'); font-style: normal; font-weight: 400; font-display: swap; }
-@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_700Bold.woff') format('woff'); font-style: normal; font-weight: 700; font-display: swap; }
-@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_400Regular_Italic.woff') format('woff'); font-style: italic; font-weight: 400; font-display: swap; }
-@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_700Bold_Italic.woff') format('woff'); font-style: italic; font-weight: 700; font-display: swap; }
+/* Fontes locais — Andada Pro e Rosario, SIL Open Font License (assets/fonts).
+   O painel (admin.css) continua com Lora e Inter. */
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-ext-400-normal.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-400-normal.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-ext-700-normal.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-700-normal.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-ext-400-italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-400-italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-ext-700-italic.woff2') format('woff2'); font-style: italic; font-weight: 700; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Andada Pro'; src: url('/assets/fonts/andada-pro/andada-pro-latin-700-italic.woff2') format('woff2'); font-style: italic; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-ext-400-normal.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-400-normal.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-ext-700-normal.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-700-normal.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-ext-400-italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-400-italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-ext-700-italic.woff2') format('woff2'); font-style: italic; font-weight: 700; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Rosario'; src: url('/assets/fonts/rosario/rosario-latin-700-italic.woff2') format('woff2'); font-style: italic; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
 :root {
   --bg: #faf9f6;
@@ -18,8 +27,8 @@
   --teal: #255a60;
   --sand: #a47744;
   --paper: #f0f2ed;
-  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --serif: 'Lora', Georgia, serif;
+  --sans: 'Rosario', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'Andada Pro', Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -2375,7 +2384,7 @@ body .section-row a:focus-visible {
     grid-template-columns: minmax(105px, .20fr) minmax(0, 1fr);
   }
   body .cms-list[data-cms="publicacoes"] .section-row > h2 {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     color: var(--muted) !important;
     padding-top: 2px;
   }
@@ -2561,7 +2570,7 @@ body .brand:hover .brand-dots::after, body .brand:focus-visible .brand-dots::aft
 
 /* Publicações: um bloco por ano. */
 body .year-group > h2 {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .year-items { display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
 body .year-items .publication-title { margin: 0; font-weight: 400; }
@@ -2604,16 +2613,16 @@ body .project-actions { align-items: baseline; }
 
 /* --------------------------------------------------------------------------
    Tipografia — seis tamanhos para todo o site.
-   Lora: títulos de página, seções e obras. Inter: leitura, dados e navegação.
+   Andada Pro: títulos de página, seções e obras. Rosario: leitura, dados e navegação.
    Para mudar um tamanho, altere só os valores abaixo.
    -------------------------------------------------------------------------- */
 :root {
   --t-titulo: 2.75rem;  /* 44px: título de página e eixos da página inicial */
   --t-secao: 1.5rem;    /* 24px: seções, anos e perspectiva */
   --t-obra: 1.125rem;   /* 18px: publicações, projetos, coleções e marca */
-  --t-texto: 1rem;      /* 16px: leitura */
-  --t-apoio: .875rem;   /* 14px: autoria, fonte, datas e links */
-  --t-menu: .8125rem;   /* 13px: menu e rodapé */
+  --t-texto: 1.0625rem; /* 17px: leitura */
+  --t-apoio: .9375rem;  /* 15px: autoria, fonte, datas, links e menu */
+  --t-rodape: .8125rem; /* 13px: rodapé e botão de idioma */
   --body-size: var(--t-texto);
   --label-size: var(--t-apoio);
 }
@@ -2621,11 +2630,14 @@ body .project-actions { align-items: baseline; }
   :root { --t-titulo: 2rem; --t-secao: 1.375rem; --t-obra: 1.0625rem; }
 }
 
+/* Algarismos da mesma altura das maiúsculas, nas duas famílias. */
+body { font-variant-numeric: lining-nums; }
+
 html body .page-hero h1,
 html body .concept-page .concept-copy.page-hero h1,
 html body .hero-keywords .keyword {
   font-family: var(--serif) !important; font-size: var(--t-titulo) !important; font-weight: 400 !important;
-  line-height: 1.15 !important; letter-spacing: -.035em !important;
+  line-height: 1.15 !important; letter-spacing: -.012em !important;
 }
 html body .hero-keywords .keyword { font-size: min(var(--t-titulo), 10.4cqi) !important; }
 html body .page-hero h1, html body .concept-page .concept-copy.page-hero h1 { margin-bottom: 16px !important; }
@@ -2646,7 +2658,7 @@ html body .section-row .textbook-heading > h2,
 html body .research-group-item h3,
 html body .home-recent h3 {
   font-family: var(--serif) !important; font-size: var(--t-obra) !important; font-weight: 400 !important;
-  line-height: 1.4 !important; letter-spacing: -.01em !important;
+  line-height: 1.4 !important; letter-spacing: 0 !important;
 }
 
 html body .page-hero p,
@@ -2671,9 +2683,12 @@ html body .home-recent p {
 html body .section-row .item-meta { margin-top: 6px; }
 html body .supervision-group { padding-top: 26px; }
 
-html body .brand-name { font-size: var(--t-obra) !important; letter-spacing: -.04em !important; }
+html body .brand-name { font-size: var(--t-obra) !important; letter-spacing: -.01em !important; }
 html body .main-nav, html body .main-nav .lang-link, html body .site-footer {
-  font-size: var(--t-menu); letter-spacing: .04em;
+  font-size: var(--t-rodape); letter-spacing: .04em;
+}
+html body .main-nav a:not(.lang-link) {
+  font-size: var(--t-apoio); font-weight: 400; letter-spacing: 0; text-transform: lowercase;
 }
 
 /* --------------------------------------------------------------------------
