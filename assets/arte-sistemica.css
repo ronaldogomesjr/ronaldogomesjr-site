@@ -24,7 +24,7 @@
 }
 .arte--inicial { grid-area: system; align-self: start; width: 100%; height: clamp(520px, 45vw, 660px); color: var(--ink); }
 body .keyword i { transition: box-shadow .4s; }
-body .keyword:hover i, body .keyword:focus-visible i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px currentColor; }
+body .keyword:hover i, body .keyword:focus-visible i, body .keyword.esta-em-cena i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px currentColor; }
 
 .home-recent { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--section-rule); }
 .home-recent h2 {

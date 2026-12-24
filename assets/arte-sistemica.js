@@ -57,11 +57,11 @@
 
   // Brotar: cada ligação que chega a um ponto faz nascer outras.
   const brotar = {
-    inicia: () => ({ r: sorteio(11), p: base.map((b) => [...b]), v: base.map(() => [0, 0]), e: Array(N).fill(0), peso: Array(N).fill(0), fila: [{ i: 5, em: .2 }, { i: 22, em: .8 }, { i: 28, em: 1.4 }], l: [], t: 0 }),
+    inicia: () => ({ r: sorteio(11), base, p: base.map((b) => [...b]), v: base.map(() => [0, 0]), e: Array(N).fill(0), peso: Array(N).fill(0), fila: [{ i: 5, em: .2 }, { i: 22, em: .8 }, { i: 28, em: 1.4 }], l: [], t: 0 }),
     avanca(S, dt, g) {
       S.t += dt; const giro = S.t * .022, cg = Math.cos(giro), sg = Math.sin(giro);
       const F = S.p.map((p, i) => {
-        const b = base[i], f = pontos[i].fase, x = b[0] * cg - b[1] * sg, y = b[0] * sg + b[1] * cg;
+        const b = S.base[i], f = pontos[i].fase, x = b[0] * cg - b[1] * sg, y = b[0] * sg + b[1] * cg;
         return [(x - p[0]) * .3 + Math.sin(S.t * .4 + f) * .035, (y - p[1]) * .3 + Math.cos(S.t * .33 + f * 2) * .035];
       });
       for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
@@ -95,6 +95,13 @@
         S.e[i] = Math.max(S.e[i], n ? .8 : 0);
       }
       if (!S.fila.length && !S.l.some((l) => !l.chegou)) S.fila.push({ i: Math.floor(S.r() * N), em: .1 });
+    },
+    // Ao voltar de outra cena, os pontos partem de onde estão e as ligações renascem das cinco vozes.
+    renasce(P, g, demora) {
+      const S = brotar.inicia(), giro = Math.random() * TAU; S.r = sorteio(Math.floor(giro * 999));
+      S.p = P.map((p) => [p[0] / g.w / .465, p[1] / g.h / .465]);
+      const lugar = aproxima(S.p, base, (i, j) => (pontos[i].eixo === pontos[j].eixo ? 0 : .12));
+      S.base = lugar.map((j) => base[j]); S.fila = VOZES.map((i) => ({ i, em: demora[i] + .3 })); g.S.inicial = S;
     },
     pos: (i, t, g) => naTela(g.S.inicial.p[i], g),
     linhas(c, P, t, g, a) {
@@ -303,6 +310,20 @@
   const CENAS = { inicial: brotar, design: malha, 'tecnologia-digital': circuito, 'educacao-linguistica': dialogo };
   const EIXO = { design: 0, 'tecnologia-digital': 1, 'educacao-linguistica': 2 };
 
+  // Dá a cada ponto o lugar mais próximo na cena seguinte: ninguém atravessa a tela sem motivo.
+  // Devolve, para cada ponto, o número do lugar que ele ocupa.
+  function aproxima(de, para, extra = () => 0) {
+    const lugar = de.map((_, i) => i), custo = (i, j) => (de[i][0] - para[j][0]) ** 2 + (de[i][1] - para[j][1]) ** 2 + extra(i, j);
+    for (let volta = 0, trocou = true; trocou && volta < 40; volta++) {
+      trocou = false;
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+        const a = lugar[i], b = lugar[j];
+        if (custo(i, b) + custo(j, a) < custo(i, a) + custo(j, b) - 1e-6) { lugar[i] = b; lugar[j] = a; trocou = true; }
+      }
+    }
+    return lugar;
+  }
+
   /* ---------- Traço comum ---------- */
   function risco(c, g, a, l) { c.strokeStyle = `rgba(${g.cor.linha},${limita(a)})`; c.lineWidth = l * g.z; }
   function traco(c, ps) { c.beginPath(); c.moveTo(...ps[0]); for (let i = 1; i < ps.length; i++) c.lineTo(...ps[i]); c.stroke(); }
@@ -323,10 +344,53 @@
     const g = { w: 0, h: 0, m: 0, z: 1, cor, mouse: null, puxa: null, ondas: [], S: {} };
     // Cenas com memória começam já em andamento.
     const prepara = (n) => { if (CENAS[n].inicia && !g.S[n]) { g.S[n] = CENAS[n].inicia(); for (let k = 0; k < 700; k++) CENAS[n].avanca(g.S[n], .05, { w: 1, h: 1 }); } };
-    let atual = cena, antes = cena, t = 7.4, mudou = -99, antesT = 0, quadro = 0, visivel = false, pausado = menosMovimento.matches, espera = 0;
+    let atual = cena, antes = cena, t = 7.4, mudou = -99, antesT = 0, onda = null, quadro = 0, visivel = false, pausado = menosMovimento.matches, espera = 0;
+
+    // Na página inicial, a passagem de uma cena a outra é uma frente que parte da palavra do eixo.
+    // Cada ponto só se move quando ela chega; as linhas antigas se desfazem ali e as novas se formam logo atrás.
+    const FRENTE = 2.6, ATRASO = .45, ANDAR = 1.6, MESMO = pontos.map((_, i) => i);
+    let lugarA = MESMO, lugarB = MESMO, ultimos = null;
+    const porLugar = (P, lugar) => { const q = []; lugar.forEach((l, i) => { q[l] = P[i]; }); return q; };
+    const raioDaFrente = (s) => onda.perto + (onda.longe - onda.perto) * s / FRENTE;
+    function comeca(de, para, origem) {
+      const O = origem || [-g.w / 2, 0], cantos = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => dist(O, [x * g.w / 2, y * g.h / 2]));
+      const fora = [Math.max(0, Math.abs(O[0]) - g.w / 2), Math.max(0, Math.abs(O[1]) - g.h / 2)];
+      onda = { O, perto: Math.hypot(...fora), longe: Math.max(...cantos) };
+      onda.demora = ultimos.map((p) => limita((dist(p, O) - onda.perto) / (onda.longe - onda.perto)) * FRENTE);
+      lugarA = lugarB;
+      onda.resto = ultimos.map((p, i) => { const q = CENAS[de].pos(lugarA[i], t, g); return [p[0] - q[0], p[1] - q[1]]; });
+      if (para === 'inicial') { brotar.renasce(ultimos, g, onda.demora); lugarB = MESMO; return; }
+      const alvo = pontos.map((_, i) => CENAS[para].pos(i, t + 2, g)), livre = para === 'design';
+      lugarB = aproxima(ultimos, alvo, (i, j) => (livre || VOZES.includes(i) === VOZES.includes(j) ? 0 : 1e9));
+    }
+    function recorta(raio, dentro) {
+      c.beginPath(); if (!dentro) c.rect(-g.w / 2, -g.h / 2, g.w, g.h);
+      c.arc(onda.O[0], onda.O[1], Math.max(0, raio), 0, TAU); c.clip('evenodd');
+    }
+    const corDa = (nome) => (EIXO[nome] === undefined ? cor : { ...cor, linha: [1, 3, 5].map((k) => parseInt(cor.eixos[EIXO[nome]].slice(k, k + 2), 16)).join() });
+    function desenhaInicio() {
+      prepara('inicial');
+      const A = CENAS[antes], B = CENAS[atual], s = t - mudou, passa = antes !== atual;
+      g.ondas = atual === 'educacao-linguistica' || antes === 'educacao-linguistica' ? conversa(t, g) : [];
+      const K = pontos.map((_, i) => (passa ? suave((s - onda.demora[i]) / ANDAR) : 1));
+      const P = pontos.map((_, i) => {
+        const b = B.pos(lugarB[i], t, g), k = K[i]; if (k >= 1) return b;
+        const a = A.pos(lugarA[i], t, g); return [mistura(a[0] + onda.resto[i][0], b[0], k), mistura(a[1] + onda.resto[i][1], b[1], k)];
+      });
+      ultimos = P; const PA = porLugar(P, lugarA), PB = porLugar(P, lugarB);
+      if (passa && s < FRENTE) { c.save(); recorta(raioDaFrente(s), false); g.cor = corDa(antes); A.linhas(c, PA, t, g, 1); c.restore(); }
+      c.save(); if (passa && atual !== 'inicial' && s < FRENTE + ATRASO) recorta(raioDaFrente(s - ATRASO), true);
+      g.cor = corDa(atual); B.linhas(c, PB, t, g, 1); c.restore(); g.cor = cor;
+      const apaga = (nome, p) => (EIXO[nome] !== undefined && p.eixo !== EIXO[nome] ? .42 : 1);
+      pontos.forEach((p, i) => {
+        const k = K[i], de = (f, x) => (k < 1 ? mistura(f(A, lugarA[i], PA), f(B, lugarB[i], PB), k) : f(B, lugarB[i], PB)) * x;
+        ponto(p, P[i], de((C, l, Q) => C.brilho(l, t, Q, g), 1), de((C, l) => (C.raio ? C.raio(l, g) : 1), 1), 1, cor.eixos[p.eixo], mistura(apaga(antes, p), apaga(atual, p), k));
+      });
+    }
 
     function desenha() {
       if (!g.w) return;
+      if (cena === 'inicial') { limpa(); desenhaInicio(); return; }
       prepara(antes); prepara(atual);
       const A = CENAS[antes], B = CENAS[atual], s = t - mudou, total = suave(s / 2.1);
       g.ondas = atual === 'educacao-linguistica' || antes === 'educacao-linguistica' ? conversa(t, g) : [];
@@ -335,39 +399,43 @@
         if (k >= 1) return b;
         const a = A.pos(i, t, g); return [mistura(a[0], b[0], k), mistura(a[1], b[1], k)];
       });
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tela.width, tela.height);
-      c.setTransform(g.d, 0, 0, g.d, tela.width / 2, tela.height / 2);
-      c.lineCap = 'round'; c.lineJoin = 'round';
+      limpa();
       if (total < 1 && antes !== atual) A.linhas(c, P, t, g, suave(1 - s / .9));
       B.linhas(c, P, t, g, antes === atual ? 1 : suave((s - .7) / 1.2));
       const foco = EIXO[atual];
       pontos.forEach((p, i) => {
         const b = B.brilho(i, t, P, g) * total, fd = mistura(A.fundura ? A.fundura(i, t, g) : 1, B.fundura ? B.fundura(i, t, g) : 1, total);
         const tam = mistura(A.raio ? A.raio(i, g) : 1, B.raio ? B.raio(i, g) : 1, total);
-        const r = p.raio * tam * g.z * (1 + b * .28) * mistura(.55, 1, fd), [x, y] = P[i];
-        c.fillStyle = c.strokeStyle = tom === 'escuro' && p.eixo === foco ? cor.proprio : cor.eixos[p.eixo];
-        c.globalAlpha = tom === 'claro' && foco !== undefined && p.eixo !== foco ? mistura(1, .42, total) : 1;
-        c.globalAlpha *= mistura(.5, 1, fd);
-        c.beginPath(); c.arc(x, y, r, 0, TAU);
-        if (p.vazado) {
-          // O miolo do anel esconde as linhas que passam por baixo.
-          if (cor.fundo) { const f = c.fillStyle; c.fillStyle = cor.fundo; c.fill(); c.fillStyle = f; }
-          else { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.fill(); c.restore(); }
-          if (b > .02) { const q = c.globalAlpha; c.globalAlpha = q * b * .8; c.fill(); c.globalAlpha = q; }
-          c.lineWidth = 1.5 * g.z; c.stroke();
-        } else c.fill();
-        if (b > .03 || p.raio * tam > 8) {
-          c.globalAlpha *= p.raio * tam > 8 ? .28 + b * .4 : b * .6;
-          c.lineWidth = g.z; c.beginPath(); c.arc(x, y, r + (3 + b * 6) * g.z, 0, TAU); c.stroke();
-        }
-        c.globalAlpha = 1;
+        ponto(p, P[i], b, tam, fd, p.eixo === foco ? cor.proprio : cor.eixos[p.eixo], 1);
       });
+    }
+    function limpa() {
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tela.width, tela.height);
+      c.setTransform(g.d, 0, 0, g.d, tela.width / 2, tela.height / 2);
+      c.lineCap = 'round'; c.lineJoin = 'round';
+    }
+    function ponto(p, [x, y], b, tam, fd, tinta, forca) {
+      const r = p.raio * tam * g.z * (1 + b * .28) * mistura(.55, 1, fd);
+      c.fillStyle = c.strokeStyle = tinta; c.globalAlpha = forca * mistura(.5, 1, fd);
+      c.beginPath(); c.arc(x, y, r, 0, TAU);
+      if (p.vazado) {
+        // O miolo do anel esconde as linhas que passam por baixo.
+        if (cor.fundo) { const f = c.fillStyle; c.fillStyle = cor.fundo; c.fill(); c.fillStyle = f; }
+        else { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.fill(); c.restore(); }
+        if (b > .02) { const q = c.globalAlpha; c.globalAlpha = q * b * .8; c.fill(); c.globalAlpha = q; }
+        c.lineWidth = 1.5 * g.z; c.stroke();
+      } else c.fill();
+      if (b > .03 || p.raio * tam > 8) {
+        c.globalAlpha *= p.raio * tam > 8 ? .28 + b * .4 : b * .6;
+        c.lineWidth = g.z; c.beginPath(); c.arc(x, y, r + (3 + b * 6) * g.z, 0, TAU); c.stroke();
+      }
+      c.globalAlpha = 1;
     }
     function passo(ms) {
       quadro = 0; if (!visivel || pausado) return;
       const dt = Math.min(.05, (ms - antesT) / 1000 || 0); antesT = ms; t += dt;
       for (const n of new Set([antes, atual])) if (g.S[n]) CENAS[n].avanca(g.S[n], dt, g);
-      if (t - mudou > 3) antes = atual;
+      if (t - mudou > (cena === 'inicial' ? FRENTE + ANDAR : 3)) antes = atual;
       if (g.mouse && atual === 'design') {
         const p = g.puxa || (g.puxa = [...g.mouse, 0]);
         p[0] += (g.mouse[0] - p[0]) * .08; p[1] += (g.mouse[1] - p[1]) * .08; p[2] += (1 - p[2]) * .06;
@@ -392,8 +460,9 @@
     document.addEventListener('tema', () => { cor = g.cor = paleta(); desenha(); });
 
     const api = {
-      cena(nome) {
+      cena(nome, origem) {
         if (nome === atual) return;
+        if (cena === 'inicial' && ultimos) comeca(atual, nome, origem);
         antes = atual; atual = nome; mudou = pausado ? -99 : t; g.puxa = null; if (pausado) { antes = atual; desenha(); }
       },
       // Ao abrir a página de um eixo, os pontos saem da rede da página inicial e assumem a relação do eixo.
@@ -435,25 +504,36 @@
 
     if (cena !== 'inicial') { arte.chega(); return; }
 
-    // Na página inicial, a rede se transforma aos poucos em cada uma das três artes e volta a ser rede.
-    const CICLO = ['inicial', 'design', 'inicial', 'tecnologia-digital', 'inicial', 'educacao-linguistica'];
-    let etapa = 0, segundos = 0, escolhido = false;
+    // Na página inicial, a rede vira onda, a onda vira circuito, o circuito vira conversa
+    // e da conversa nascem as ligações de uma nova rede. A mudança parte sempre da palavra do eixo.
+    // Os links chegam depois, por home-content.js; por isso a escuta fica na lista.
+    const lista = document.querySelector('[data-home-keywords]'); if (!lista) return;
+    const CICLO = [['inicial', 9], ['design', 11], ['tecnologia-digital', 11], ['educacao-linguistica', 13]];
+    let etapa = 0, segundos = 0, escolhido = false, volta = 0, palavra = null;
+    const eixoDe = (a) => (a ? ROTAS_DOS_EIXOS[a.pathname.split('/').filter(Boolean).pop()] || null : null);
+    const vai = (nome) => {
+      const nova = [...lista.querySelectorAll('a')].find((a) => eixoDe(a) === nome) || null, sinal = nova || palavra;
+      let origem = null;
+      if (sinal) {
+        const p = (sinal.querySelector('i') || sinal).getBoundingClientRect(), r = tela.getBoundingClientRect();
+        origem = [p.left + p.width / 2 - r.left - r.width / 2, p.top + p.height / 2 - r.top - r.height / 2];
+      }
+      if (palavra) palavra.classList.remove('esta-em-cena');
+      if (nova) nova.classList.add('esta-em-cena');
+      palavra = nova; arte.cena(nome, origem);
+    };
     setInterval(() => {
       if (escolhido || pausado || document.hidden) return;
-      segundos += 1; if (segundos < (etapa % 2 ? 9 : 6)) return;
-      segundos = 0; etapa = (etapa + 1) % CICLO.length; arte.cena(CICLO[etapa]);
+      segundos += 1; if (segundos < CICLO[etapa][1]) return;
+      segundos = 0; etapa = (etapa + 1) % CICLO.length; vai(CICLO[etapa][0]);
     }, 1000);
 
-    // Ela também assume a organização do eixo sob o mouse ou o foco.
-    // Os links chegam depois, por home-content.js; por isso a escuta fica na lista.
-    const lista = document.querySelector('[data-home-keywords]'); let volta = 0;
-    if (!lista) return;
-    const eixoDe = (alvo) => {
-      const a = alvo.closest && alvo.closest('a'); if (!a) return null;
-      return ROTAS_DOS_EIXOS[a.pathname.split('/').filter(Boolean).pop()] || null;
+    // Sob o mouse ou o foco, a palavra chama a sua forma; depois o ciclo segue dali.
+    const entra = (alvo) => {
+      const e = eixoDe(alvo.closest && alvo.closest('a')); if (!e) return;
+      clearTimeout(volta); escolhido = true; etapa = CICLO.findIndex(([n]) => n === e); segundos = 0; vai(e);
     };
-    const entra = (alvo) => { const e = eixoDe(alvo); if (e) { clearTimeout(volta); escolhido = true; arte.cena(e); } };
-    const sai = () => { clearTimeout(volta); volta = setTimeout(() => { escolhido = false; etapa = segundos = 0; arte.cena('inicial'); }, 500); };
+    const sai = () => { clearTimeout(volta); volta = setTimeout(() => { escolhido = false; }, 500); };
     lista.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') entra(e.target); });
     lista.addEventListener('pointerout', sai);
     lista.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) entra(e.target); });
