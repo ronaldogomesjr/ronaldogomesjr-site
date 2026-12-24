@@ -86,9 +86,9 @@
       const prontos = S.fila.filter((f) => f.em <= 0); S.fila = S.fila.filter((f) => f.em > 0);
       for (const { i } of prontos) {
         const crescendo = S.l.filter((l) => !l.chegou).length;
-        const n = S.l.length > 185 || crescendo > 28 ? (crescendo < 6 ? 1 : 0) : crescendo < 14 ? 3 : 2;
+        const n = S.l.length > 62 || crescendo > 12 ? (crescendo < 3 ? 1 : 0) : crescendo < 7 ? 3 : 2;
         const ja = new Set(S.l.flatMap((l) => (l.a === i ? [l.b] : l.b === i ? [l.a] : [])));
-        S.p.map((p, j) => ({ j, d: dist(p, S.p[i]) })).filter((o) => o.j !== i && !ja.has(o.j) && o.d < 1)
+        S.p.map((p, j) => ({ j, d: dist(p, S.p[i]) })).filter((o) => o.j !== i && !ja.has(o.j) && o.d < .75)
           .map((o) => ({ ...o, n: o.d + (pontos[o.j].eixo === pontos[i].eixo ? .24 : 0) + S.peso[o.j] * .07 + S.r() * .2 }))
           .sort((x, y) => x.n - y.n).slice(0, n)
           .forEach((o) => S.l.push({ a: i, b: o.j, s: -S.r() * .5, cresce: 1.1 + o.d * 1.8, vida: 11 + S.r() * 9, arco: (S.r() - .5) * .55, chegou: false }));
@@ -401,7 +401,7 @@
         clearTimeout(espera); if (pausado) return;
         antes = atual = 'inicial'; espera = setTimeout(() => api.cena(cena), 650);
       },
-      pausa(v) { pausado = v; if (v) { clearTimeout(espera); antes = atual = cena; mudou = -99; desenha(); } else anda(); }
+      pausa(v) { pausado = v; if (v) { clearTimeout(espera); if (cena !== 'inicial') atual = cena; antes = atual; mudou = -99; desenha(); } else anda(); }
     };
     return api;
   }
@@ -435,7 +435,16 @@
 
     if (cena !== 'inicial') { arte.chega(); return; }
 
-    // Na página inicial, a rede assume a organização do eixo sob o mouse ou o foco.
+    // Na página inicial, a rede se transforma aos poucos em cada uma das três artes e volta a ser rede.
+    const CICLO = ['inicial', 'design', 'inicial', 'tecnologia-digital', 'inicial', 'educacao-linguistica'];
+    let etapa = 0, segundos = 0, escolhido = false;
+    setInterval(() => {
+      if (escolhido || pausado || document.hidden) return;
+      segundos += 1; if (segundos < (etapa % 2 ? 9 : 6)) return;
+      segundos = 0; etapa = (etapa + 1) % CICLO.length; arte.cena(CICLO[etapa]);
+    }, 1000);
+
+    // Ela também assume a organização do eixo sob o mouse ou o foco.
     // Os links chegam depois, por home-content.js; por isso a escuta fica na lista.
     const lista = document.querySelector('[data-home-keywords]'); let volta = 0;
     if (!lista) return;
@@ -443,8 +452,8 @@
       const a = alvo.closest && alvo.closest('a'); if (!a) return null;
       return ROTAS_DOS_EIXOS[a.pathname.split('/').filter(Boolean).pop()] || null;
     };
-    const entra = (alvo) => { const e = eixoDe(alvo); if (e) { clearTimeout(volta); arte.cena(e); } };
-    const sai = () => { clearTimeout(volta); volta = setTimeout(() => arte.cena('inicial'), 500); };
+    const entra = (alvo) => { const e = eixoDe(alvo); if (e) { clearTimeout(volta); escolhido = true; arte.cena(e); } };
+    const sai = () => { clearTimeout(volta); volta = setTimeout(() => { escolhido = false; etapa = segundos = 0; arte.cena('inicial'); }, 500); };
     lista.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') entra(e.target); });
     lista.addEventListener('pointerout', sai);
     lista.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) entra(e.target); });
