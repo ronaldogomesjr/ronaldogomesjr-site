@@ -398,7 +398,7 @@ for (const [ptURL, enURL] of routes) {
 
 // Versões clara e escura: o tema guardado entra antes da primeira pintura da página
 // e o botão fica no cabeçalho. O clique é tratado em assets/site.js.
-const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>';
+const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro";if(sessionStorage.getItem("arte-mae"))document.documentElement.classList.add("mae-chega")}catch(e){}</script>';
 const fontPreload = ["andada-pro", "rosario"]
   .map((name) => `<link rel="preload" href="/assets/fonts/${name}/${name}-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />\n  `)
   .join("");
