@@ -194,82 +194,86 @@
 
   /* ---------- Opções: design ---------- */
   const doFio = (P, f) => Array.from({ length: POR_FIO }, (_, q) => P[q * FIOS + f]);
-  const caixaDe = (p) => { const x = p.map((v) => v[0]), y = p.map((v) => v[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
 
-  // Página: cinco blocos (imagem, título, texto, vídeo e tarefa) que trocam de lugar e de tamanho.
-  const PAGINAS = [
-    [[0, 0, 7, 6], [7.5, 0, 4.5, 2], [7.5, 2.5, 4.5, 7.5], [0, 6.5, 3.2, 3.5], [3.7, 6.5, 3.3, 3.5]],
-    [[4.5, 2.5, 7.5, 4.5], [0, 0, 12, 2], [0, 2.5, 4, 7.5], [4.5, 7.5, 3.5, 2.5], [8.5, 7.5, 3.5, 2.5]],
-    [[4.5, 2.3, 4.5, 7.7], [4.5, 0, 7.5, 1.8], [9.5, 2.3, 2.5, 7.7], [0, 0, 4, 4], [0, 4.5, 4, 5.5]],
-    [[4.1, 0, 7.9, 5.5], [4.1, 6, 7.9, 1.7], [0, 0, 3.6, 5.5], [4.1, 8.2, 4.6, 1.8], [0, 6, 3.6, 4]]
-  ];
-  const TROCA = 5.6, bloco = (f, t) => {
-    const n = Math.floor(t / TROCA), s = suave((t - n * TROCA - .5 - f * .32) / 1.7), A = PAGINAS[resto(n, 4)][f], B = PAGINAS[resto(n + 1, 4)][f];
-    return A.map((v, i) => mistura(v, B[i], s));
+  // Rabisco: uma linha só, que começa emaranhada e vai se resolvendo até a forma clara.
+  const RISCAR = 7, naLinha = (u, t, g) => {
+    const solto = 1 - suave((u - .34) / .34), q = u * 44, a = t * .045, onda = Math.sin(u * 34 - t * .32) * .2 * suave((u - .5) / .12) * (1 - suave((u - .66) / .26));
+    const x = mistura(-.6, -.36, limita(u / .45)) + 1.3 * limita((u - .45) / .55) ** 1.12 + solto * (.27 * Math.cos(q + a * 3) + .15 * Math.cos(q * 1.63 - a * 5 + 1));
+    const y = solto * (.44 * Math.sin(q * .87 + a * 4 + .4) + .24 * Math.sin(q * 1.51 - a * 3)) + onda;
+    return [x * g.w * .47, y * g.h * .5];
   };
-  const BORDA = [[0, 0], [.38, 0], [1, 0], [1, .55], [1, 1], [.6, 1], [0, 1], [0, .42]];
-  const pagina = {
-    fio: FECHADO, dobra: () => 0,
-    pos(k, t, g) {
-      const e = Math.min(g.w * .86 / 12, g.h * .84 / 10), [x, y, w, h] = bloco(fioDe(k), t), b = BORDA[casaDe(k)];
-      return [(x + b[0] * w - 6) * e, (y + b[1] * h - 5) * e];
-    },
+  const naOrdem = (k) => (fioDe(k) * POR_FIO + casaDe(k)) / (N - 1);
+  const rabisco = {
+    fio: () => 0, dobra: () => 1,
+    pos: (k, t, g) => naLinha(naOrdem(k), t, g),
     linhas(c, P, t, g, a) {
-      const m = 11 * g.z;
+      a **= 4; // só aparece quando os pontos já chegaram
+      const linha = (de, ate) => { const n = Math.max(2, Math.ceil((ate - de) * 340)), p = Array.from({ length: n + 1 }, (_, i) => naLinha(mistura(de, ate, i / n), t, g)); traco(c, p); };
+      for (let n = 0; n < 5; n++) { risco(c, g, a * [.5, .56, .64, .78, .95][n], [1.1, 1.2, 1.4, 1.8, 2.4][n]); linha(n / 5, (n + 1) / 5); }
+      const h = resto(t / RISCAR, 1.25); if (h - .09 < 1) { risco(c, g, a, 3); linha(limita(h - .09), limita(h)); }
+    },
+    brilho: (k, t) => sino((resto(t / RISCAR, 1.25) - .03 - naOrdem(k)) / .05) * .8
+  };
+
+  // Dobraduras: a mesma folha em cinco momentos, da folha ao voo, que recomeça o processo.
+  const FOLHA = [
+    [[-.72, -1], [.72, -1], [.72, 1], [-.72, 1]],
+    [[0, -1], [.72, -.28], [.72, 1], [-.72, 1], [-.72, -.28]],
+    [[0, -1], [.62, .55], [.62, 1], [-.62, 1], [-.62, .55]],
+    [[-.34, -1], [.4, .5], [.4, 1], [-.34, 1]],
+    [[1.15, -.92], [-1.15, 0], [-.48, .29], [-.23, .98], [.09, .48], [.69, .83]]
+  ];
+  const VINCOS = [ // o último número diz se o vinco ainda é só um plano (tracejado)
+    [[0, -1, 0, 1, 1], [-.72, -.28, 0, -1, 1], [.72, -.28, 0, -1, 1]],
+    [[-.72, -.28, .72, -.28, 0], [0, -1, 0, -.28, 0], [0, -1, .62, .55, 1], [0, -1, -.62, .55, 1]],
+    [[0, -1, 0, 1, 0], [0, -1, .3, 1, 0], [0, -1, -.3, 1, 0]],
+    [[-.34, -1, .02, 1, 1], [-.34, -1, .16, 1, 0]],
+    [[1.15, -.92, -.48, .29, 0], [1.15, -.92, .09, .48, 0], [-.23, .98, -.12, .4, 0]]
+  ];
+  const ONDE = [[-.72, -.42, .78], [-.1, -.62, .84], [.56, -.46, .9], [.7, .5, .84], [-.3, .5, 1.12]];
+  const ETAPA = 2.6, daEtapa = (f, t) => resto(t / ETAPA - f, FIOS), ativa = (f, t) => { const s = daEtapa(f, t); return s < 1.4 ? suave(s / .3) * (1 - suave((s - .95) / .45)) : 0; };
+  const centro = (f, t, g) => { const v = f === 4 ? ativa(4, t) : 0; return [ONDE[f][0] * g.w * .43 + Math.sin(t * .85 + f * 2) * g.m * .016 + v * g.m * .06, ONDE[f][1] * g.h * .46 + Math.cos(t * .73 + f) * g.m * .016 - v * g.m * .06]; };
+  const papel = (f, x, y, t, g) => { const c = centro(f, t, g), e = Math.min(g.w * .138, g.h * .188) * ONDE[f][2] * (1 + ativa(f, t) * .07), a = Math.sin(t * .4 + f * 1.7) * .05 + [-.1, .05, .1, .16, 0][f]; return [c[0] + (x * Math.cos(a) - y * Math.sin(a)) * e, c[1] + (y * Math.cos(a) + x * Math.sin(a)) * e]; };
+  const noContorno = (v, q) => { // oito pontos: os vértices e, entre eles, os que sobram
+    const n = v.length; for (let i = 0; i < n; i++) { const m = Math.floor(POR_FIO / n) + (i < POR_FIO % n ? 1 : 0); if (q < m) return [0, 1].map((e) => mistura(v[i][e], v[(i + 1) % n][e], q / m)); q -= m; } return v[0];
+  };
+  const dobraduras = {
+    fio: FECHADO, dobra: () => 0,
+    pos(k, t, g) { const f = fioDe(k), p = noContorno(FOLHA[f], casaDe(k)); return papel(f, p[0], p[1], t, g); },
+    linhas(c, P, t, g, a) {
+      a **= 4; // só aparece quando os pontos já chegaram
       for (let f = 0; f < FIOS; f++) {
-        const [x, y, X, Y] = caixaDe(doFio(P, f)), w = X - x, h = Y - y;
-        if (f === 0) { risco(c, g, a * .3, 1); traco(c, [[x, Y - h * .22], [x + w * .34, y + h * .42], [x + w * .56, y + h * .72], [x + w * .74, y + h * .5], [X, Y - h * .2]]); c.beginPath(); c.arc(x + w * .76, y + h * .24, Math.min(w, h) * .08, 0, TAU); c.stroke(); }
-        else if (f === 3) { const u = Math.min(w, h) * .2, cx = (x + X) / 2, cy = (y + Y) / 2; risco(c, g, a * .6, 1.3); c.beginPath(); c.moveTo(cx - u * .7, cy - u); c.lineTo(cx + u, cy); c.lineTo(cx - u * .7, cy + u); c.closePath(); c.stroke(); }
-        else if (f === 4) for (let n = 0; n < 3; n++) { const v = y + h * (.27 + n * .23), q = Math.min(h * .07, 6 * g.z); risco(c, g, a * .55, 1.2); c.strokeRect(x + m * 1.3, v - q, q * 2, q * 2); risco(c, g, a * .35, 1.2); traco(c, [[x + m * 1.3 + q * 3.4, v], [X - m * 1.5 - (n === 1 ? w * .16 : 0), v]]); }
-        else {
-          const passo = f === 1 ? h * .36 : 15 * g.z, topo = f === 1 ? h * .34 : m * 1.8, quantas = Math.max(1, Math.floor((h - topo - m * .6) / passo) + 1);
-          for (let n = 0; n < Math.min(quantas, f === 1 ? 2 : 9); n++) { risco(c, g, a * (f === 1 && !n ? .75 : .32), f === 1 && !n ? 3 : 1.2); const v = y + topo + n * passo; traco(c, [[x + m * 1.5, v], [x + m * 1.5 + (w - m * 3) * (f === 1 ? [.72, .46][n] : [1, .9, .96, .6, 1, .86, .94, .7, .5][n]), v]]); }
-        }
+        const v = ativa(f, t), m = (f + 1) % FIOS;
+        c.fillStyle = `rgba(${g.cor.linha},${a * (.05 + v * .17)})`; c.beginPath(); FOLHA[f].forEach((p, i) => { const z = papel(f, p[0], p[1], t, g); if (i) c.lineTo(...z); else c.moveTo(...z); }); c.closePath(); c.fill();
+        for (const [x, y, X, Y, plano] of VINCOS[f]) { c.setLineDash(plano ? [4, 5] : []); risco(c, g, a * (plano ? .4 : .55) * (1 + v * .6), 1.1); traco(c, [papel(f, x, y, t, g), papel(f, X, Y, t, g)]); }
+        // o caminho de uma etapa à outra; do voo, o processo volta à folha
+        const A = centro(f, t, g), B = centro(m, t, g), dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy), R = (n) => Math.min(g.w * .138, g.h * .188) * ONDE[n][2] * 1.02, de = R(f) / d, ate = 1 - R(m) / d; if (ate - de < .04) continue;
+        const em = (u) => [A[0] + dx * u + dy / d * Math.sin(u * Math.PI) * d * .1, A[1] + dy * u - dx / d * Math.sin(u * Math.PI) * d * .1], fim = em(ate), antes = em(ate - .03), z = Math.atan2(fim[1] - antes[1], fim[0] - antes[0]), l = 6 * g.z;
+        c.setLineDash([1.5, 5]); risco(c, g, a * (.55 + .4 * v), 1.3); traco(c, Array.from({ length: 21 }, (_, i) => em(mistura(de, ate, i / 20)))); c.setLineDash([]);
+        traco(c, [-2.6, 0, 2.6].map((o) => (o ? [fim[0] + Math.cos(z + o) * l, fim[1] + Math.sin(z + o) * l] : fim)));
       }
     },
-    brilho(k, t) { const s = t - Math.floor(t / TROCA) * TROCA - .5 - fioDe(k) * .32; return sino((s - .85) / .6) * .7; }
+    brilho: (k, t) => ativa(fioDe(k), t) * .35
   };
 
-  // Traço: uma forma desenhada por pontos e alças, que vai sendo ajustada; ao fundo ficam as versões anteriores.
-  const AJUSTE = 5.2, HARM = [2, 3, 4, 5], versao = (n) => HARM.map((h, i) => [[.24, .17, .09, .06][i] * (.5 + acaso(n * 9 + i) * .8), acaso(n * 9 + i + 40) * TAU]);
-  const forma = (V, W, s, x) => { let e = 1; HARM.forEach((h, i) => { e += mistura(V[i][0] * Math.cos(h * x + V[i][1]), W[i][0] * Math.cos(h * x + W[i][1]), s); }); return e; };
-  const contorno = (u, t, g) => { const n = Math.floor(t / AJUSTE), x = u * TAU - 1.2, r = forma(versao(n), versao(n + 1), suave((t - n * AJUSTE - 1) / 3), x) * .32; return [Math.cos(x) * r * Math.min(g.w, g.h * 1.35), Math.sin(x) * r * Math.min(g.h, g.w * 1.05)]; };
-  const passoDe = (k) => (fioDe(k) + (casaDe(k) + (casaDe(k) % 7 ? (acaso(k + 610) - .5) * .5 : 0)) / POR_FIO) / FIOS;
-  const forma2 = {
+  // Caminhos: cinco percursos partem juntos, se abrem em possibilidades e se encontram em decisões, mais de uma vez.
+  const ABRE = [.06, .6, 1, .2, .55, .85, .5, .34], AVANCO = [-1, -.74, -.47, -.17, .13, .42, .72, 1], RODADA = 8;
+  const vez = (t) => resto(t / RODADA, 1.12), eleito = (t) => resto(Math.floor(t / (RODADA * 1.12)) * 2 + 1, FIOS);
+  const caminhos = {
     fio: ABERTO, dobra: () => 1,
-    pos: (k, t, g) => contorno(passoDe(k), t, g),
-    linhas(c, P, t, g, a) {
-      const n = Math.floor(t / AJUSTE); c.setLineDash([1.5, 6]);
-      for (const m of [n - 1, n]) { const V = versao(m); risco(c, g, a * (m === n ? .5 * suave((t - n * AJUSTE - 1) / 2) : .35 * (1 - suave((t - n * AJUSTE - 1) / 3)) + .12), 1); curva(c, Array.from({ length: 61 }, (_, q) => { const x = q / 60 * TAU, r = forma(V, V, 0, x) * .32; return [Math.cos(x) * r * Math.min(g.w, g.h * 1.35), Math.sin(x) * r * Math.min(g.h, g.w * 1.05)]; })); }
-      c.setLineDash([]);
-      for (let f = 0; f < FIOS; f++) {
-        const k = GRANDE + f, m = (f + 1) % FIOS, A = P[k], B = P[m]; risco(c, g, a * .62, 1.35); c.beginPath(); c.moveTo(...A); ligaCurva(c, P[k - FIOS], A, B, P[m + FIOS], 1); c.stroke();
-        const u = passoDe(k), p = contorno(u - .012, t, g), q = contorno(u + .012, t, g), d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, L = g.m * (.11 + .035 * Math.sin(t * .7 + f * 2));
-        const v = [(q[0] - p[0]) / d * L, (q[1] - p[1]) / d * L], z = 3.6 * g.z; risco(c, g, a * .8, 1); traco(c, [[A[0] - v[0], A[1] - v[1]], [A[0] + v[0], A[1] + v[1]]]);
-        c.fillStyle = `rgba(${g.cor.linha},${a * .9})`; for (const s of [-1, 1]) c.fillRect(A[0] + v[0] * s - z, A[1] + v[1] * s - z, z * 2, z * 2);
-      }
-    },
-    brilho: (k, t) => (k >= GRANDE ? sino((resto(t, AJUSTE) - 1.4) / .8) * .6 : 0)
-  };
-
-  // Peças: um quebra-cabeça de cinco peças que forma casa, barco e pássaro.
-  const PECAS = [ // cada figura dá os vértices de cada peça
-    [[[-2.4, 0], [2.4, 0], [0, -2.4]], [[-2, 0], [0, 0], [0, 2], [-2, 2]], [[0, 0], [2, 0], [2, 2]], [[1, -2.6], [1.7, -2.6], [1.7, -.7], [1, -1.4]], [[0, 0], [2, 2], [0, 2]]],
-    [[[-.2, -3], [2.7, .3], [-.2, .3]], [[-1.4, .8], [1.4, .8], [.9, 2.3], [-.9, 2.3]], [[1.4, .8], [3.4, .8], [.9, 2.3]], [[-3.2, .8], [-1.4, .8], [-.9, 2.3], [-1.9, 2.3]], [[-.5, -2.1], [-.5, .3], [-2.4, .3]]],
-    [[[-1.6, -.3], [1.4, -.3], [-1.9, -3]], [[-.4, -.3], [1.4, -.3], [.9, 1.3], [-.9, .9]], [[1.4, -.3], [2.5, -1.3], [2.3, .2]], [[-.4, -.3], [-.9, .9], [-3.6, 1.8], [-2.6, .5]], [[2.5, -1.3], [3.5, -.9], [2.4, -.5]]]
-  ];
-  const MONTA = 5.8, noContorno = (v, q) => { // oito pontos pelo contorno: os vértices e, entre eles, os restantes
-    const n = v.length, base = Math.floor(POR_FIO / n), sobra = POR_FIO % n; let i = 0; for (; i < n; i++) { const m = base + (i < sobra ? 1 : 0); if (q < m) return [mistura(v[i][0], v[(i + 1) % n][0], q / m), mistura(v[i][1], v[(i + 1) % n][1], q / m)]; q -= m; } return v[0];
-  };
-  const pecas = {
-    fio: FECHADO, dobra: () => 0,
     pos(k, t, g) {
-      const n = Math.floor(t / MONTA), f = fioDe(k), s = suave((t - n * MONTA - .4 - f * .3) / 2), A = noContorno(PECAS[resto(n, 3)][f], casaDe(k)), B = noContorno(PECAS[resto(n + 1, 3)][f], casaDe(k)), e = Math.min(g.w * .84 / 7.2, g.h * .82 / 5.8);
-      const solta = Math.sin(s * Math.PI) * .5, a = f * 1.3; // no caminho, as peças se afastam
-      return [(mistura(A[0], B[0], s) + Math.cos(a) * solta + Math.sin(t * .5 + f) * .03) * e, (mistura(A[1], B[1], s) + .3 + Math.sin(a) * solta + Math.cos(t * .45 + f) * .03) * e];
+      const f = fioDe(k), q = casaDe(k), livre = ABRE[q];
+      const y = (f - 2) / 2 * livre * (.86 + acaso(k + 71) * .3) + (acaso(k + 33) - .5) * .3 * livre + Math.sin(t * .8 + f * 1.9 + q * .8) * .13 * livre + Math.sin(q * .95 + .5 + t * .12) * .13;
+      return [(AVANCO[q] + (acaso(k + 12) - .5) * .13 * livre) * g.w * .45 + Math.sin(t * .8 + k * 1.3) * g.m * .02, y * g.h * .37 + vaga(k, t, 1) * g.m * .012];
     },
-    linhas(c, P, t, g, a) { for (let f = 0; f < FIOS; f++) { c.fillStyle = g.cor.eixos[f % 3]; c.globalAlpha = a * [.16, .1, .2, .13, .18][f]; c.beginPath(); doFio(P, f).forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.closePath(); c.fill(); } c.globalAlpha = 1; },
-    brilho(k, t) { const s = resto(t, MONTA) - .4 - fioDe(k) * .3; return sino((s - 1.9) / .4) * .7; }
+    linhas(c, P, t, g, a) {
+      c.setLineDash([1.5, 6]); for (let q = 1; q < POR_FIO - 1; q++) for (let f = 0; f < FIOS - 1; f++) if ((f + q) % 2) { risco(c, g, a * .34, 1); traco(c, [P[q * FIOS + f], P[q * FIOS + f + 1]]); } c.setLineDash([]);
+      const p = doFio(P, eleito(t)), h = vez(t) * (POR_FIO - 1); // o percurso escolhido se marca até a chegada
+      c.strokeStyle = g.cor.eixos[1]; c.lineCap = 'round'; c.lineWidth = 3 * g.z; c.globalAlpha = a * (1 - suave((vez(t) - 1) / .12)); c.beginPath(); c.moveTo(...p[0]);
+      for (let q = 0; q < POR_FIO - 1 && q < h; q++) { const n = limita(h - q), [A, B, D, E] = [p[q - 1] || p[q], p[q], p[q + 1], p[q + 2] || p[q + 1]], b1 = [0, 1].map((e) => B[e] + (D[e] - A[e]) / 6), b2 = [0, 1].map((e) => D[e] - (E[e] - B[e]) / 6); for (let i = 1; i <= 12; i++) { const u = i / 12 * n, v = 1 - u; c.lineTo(...[0, 1].map((e) => v ** 3 * B[e] + 3 * v * v * u * b1[e] + 3 * v * u * u * b2[e] + u ** 3 * D[e])); } }
+      c.stroke(); c.globalAlpha = 1;
+    },
+    brilho: (k, t) => (fioDe(k) === eleito(t) ? sino((vez(t) * (POR_FIO - 1) - casaDe(k)) / .7) * .9 : 0)
   };
 
   /* ---------- Opções: educação linguística ---------- */
@@ -298,7 +302,7 @@
     brilho: (k, t) => (casaDe(k) === POR_FIO - 1 ? sino((vezDe(fioDe(k), t) - .15) / .3) : fala(fioDe(k), t) * .25)
   };
 
-  const OPCOES = { design: { pagina, pecas, forma: forma2, atual: ondas } };
+  const OPCOES = { design: { dobraduras, rabisco, caminhos } };
   const escolhida = (eixo) => { let e = null; try { e = sessionStorage.getItem('opcao-' + eixo); } catch { /* sem armazenamento */ } return OPCOES[eixo][e] ? e : Object.keys(OPCOES[eixo])[0]; };
 
   const CENAS = { inicial: mae, design: OPCOES.design[escolhida('design')], 'tecnologia-digital': canais, 'educacao-linguistica': baloes };
@@ -477,7 +481,7 @@
   });
 
   /* ---------- Seletor, só nesta prévia ---------- */
-  const eixoAqui = (document.querySelector('canvas[data-arte]') || { dataset: {} }).dataset.arte, NOMES = { pagina: '1. Página', pecas: '2. Peças', forma: '3. Traço', atual: 'Anterior' };
+  const eixoAqui = (document.querySelector('canvas[data-arte]') || { dataset: {} }).dataset.arte, NOMES = { dobraduras: '1. Dobraduras', rabisco: '2. Rabisco', caminhos: '3. Caminhos' };
   if (eixoAqui === 'design') {
     const nav = document.createElement('nav'); nav.className = 'opcoes-mae'; nav.setAttribute('aria-label', 'Opções de arte');
     nav.innerHTML = Object.keys(OPCOES[eixoAqui]).map((k) => `<button type="button" data-k="${k}" aria-pressed="${k === escolhida(eixoAqui)}">${NOMES[k]}</button>`).join('');
