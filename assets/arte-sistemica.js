@@ -199,6 +199,7 @@
 
     function desenha() {
       if (!g.w) return;
+      if (parte > 0) recebe();
       const A = CENAS[antes], B = CENAS[atual], s = t - mudou, cor = g.cor, filha = atual !== 'inicial';
       const K = ordem.map((_, k) => (viaja ? suave((s - k / N * ESPERA) / VIAGEM) : 1)), total = viaja ? suave(s / (VIAGEM + ESPERA)) : 1;
       const lugar = (k) => (filha ? ordem[k] : k), daMae = (k) => { const p = mae.pos(k, t, g), d = desvio && desvio[k]; return d ? [p[0] + d[0], p[1] + d[1]] : p; };
@@ -255,7 +256,7 @@
       const r = espaco.getBoundingClientRect(), f = tela.getBoundingClientRect(); if (!r.width || !r.height) return;
       g.d = Math.min(devicePixelRatio || 1, 2); g.w = r.width; g.h = r.height; g.m = Math.min(r.width, r.height * 1.15);
       g.z = limita(g.m / 520, .62, 1.12);
-      tela.width = Math.round(f.width * g.d); tela.height = Math.round(f.height * g.d); recebe(); desenha();
+      tela.width = Math.round(f.width * g.d); tela.height = Math.round(f.height * g.d); desenha();
     }
     new ResizeObserver(mede).observe(tela);
     new IntersectionObserver((e) => { visivel = e[e.length - 1].intersectionRatio > (parte > 0 ? .5 : 0); anda(); }, { threshold: [0, .05, .5] }).observe(espaco);
@@ -274,11 +275,11 @@
     let mala = null;
     function recebe() {
       if (!mala || !g.w) return;
-      const r = tela.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const r = espaco.getBoundingClientRect(), base = r.bottom + scrollY, x = r.left + r.width / 2, y = base - r.height / 2;
+      // Refeito a cada quadro até a partida, porque a página ainda pode se ajustar enquanto carrega.
       // Só vale quando ela cabe ao lado do texto. Em uma coluna, a mãe já entra no espaço da arte, sem cobrir o texto.
-      const cabe = r.width < innerWidth * .7 && mala.pontos.every((p) => p[0] > r.left - 12 && p[1] < r.bottom + 8);
-      if (cabe) desvio = mala.pontos.map((p, k) => { const m = mae.pos(k, t, g); return [p[0] - x - m[0], p[1] - y - m[1]]; });
-      mala = null;
+      const cabe = r.width < innerWidth * .7 && mala.pontos.every((p) => p[0] > r.left - 12 && p[1] < base + 8);
+      desvio = cabe ? mala.pontos.map((p, k) => { const m = mae.pos(k, t, g); return [p[0] - x - m[0], p[1] - y - m[1]]; }) : null;
     }
 
     const api = {
@@ -289,7 +290,7 @@
         antes = atual = 'inicial'; parte = 1.1;
         try {
           const m = JSON.parse(sessionStorage.getItem('arte-mae')); sessionStorage.removeItem('arte-mae');
-          if (m && Date.now() - m.quando < 8000 && m.pontos.length === N) { t = m.t; g.nascidos = m.nascidos; g.fracao = m.fracao; mala = m; parte = .7; recebe(); }
+          if (m && Date.now() - m.quando < 8000 && m.pontos.length === N) { t = m.t; g.nascidos = m.nascidos; g.fracao = m.fracao; mala = m; parte = .7; }
         } catch { /* sem armazenamento */ }
       },
       pausa(v) { pausado = v; if (v) { parte = -1; antes = atual = cena; viaja = false; desenha(); } else anda(); }
