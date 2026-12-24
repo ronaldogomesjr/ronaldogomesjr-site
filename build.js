@@ -347,6 +347,40 @@ function headTags(html, url, ptURL, enURL, lang) {
 `;
 }
 
+// Página inicial: nome, vínculo (texto da página Sobre) e trabalhos recentes.
+const siteData = readJSON(path.join(root, "content", "site.json"), {});
+const publicationsData = readJSON(path.join(root, "content", "publicacoes.json"), { items: [] });
+
+function homePersonHTML(lang) {
+  const name = (siteData.brand && siteData.brand.aria_label) || "Ronaldo Gomes Jr.";
+  const about = field(findPage("sobre", "", lang), "intro", lang);
+  return `<h1>${escapeHTML(name)}</h1>${about ? `<p>${escapeHTML(about)}</p>` : ""}`;
+}
+
+// Usa os itens marcados como "Destaque" no painel. Sem nenhum, os três mais recentes.
+function recentWorks() {
+  const items = (publicationsData.items || [])
+    .filter((item) => item && item.visivel !== false && String(item.titulo || "").trim())
+    .sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0) || Number(b.ordem || 0) - Number(a.ordem || 0));
+  const featured = items.filter((item) => item.destaque === true);
+  return (featured.length ? featured : items).slice(0, 3);
+}
+
+function recentWorksHTML(lang) {
+  const kinds = lang === "en"
+    ? { capitulo: "Book chapter", livro_academico: "Book" }
+    : { capitulo: "Capítulo", livro_academico: "Livro" };
+  return recentWorks().map((item) => {
+    const title = escapeHTML(String(item.titulo).trim());
+    const url = String(item.link || "").trim();
+    const heading = /^https?:/i.test(url)
+      ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+      : title;
+    const meta = [kinds[item.tipo] || String(item.veiculo || "").trim(), item.ano].filter(Boolean).join(", ");
+    return `<li><h3>${heading}</h3><p>${escapeHTML(meta)}</p></li>`;
+  }).join("");
+}
+
 const routedFiles = new Set();
 for (const [ptURL, enURL] of routes) {
   for (const [lang, url, otherURL] of [["pt", ptURL, enURL], ["en", enURL, ptURL]]) {
@@ -358,6 +392,8 @@ for (const [ptURL, enURL] of routes) {
     if (url === `/${lang}/`) {
       const intro = homeData[lang] && Array.isArray(homeData[lang].intro) ? homeData[lang].intro[0] : "";
       html = updateMeta(html, { [`meta_description_${lang}`]: summarize(intro) }, lang);
+      html = replaceElementContent(html, "data-home-person", homePersonHTML(lang).replaceAll("$", "$$$$"));
+      html = replaceElementContent(html, "data-home-recent", recentWorksHTML(lang).replaceAll("$", "$$$$"));
     }
     html = html.replace(
       /(<a class="lang-link" href=")[^"]*(")/,

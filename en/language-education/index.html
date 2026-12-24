@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/assets/style.css?v=94" />
   <link rel="stylesheet" href="/assets/language-education.css?v=5" />
   <link rel="stylesheet" href="/assets/concept-pages.css?v=10" />
+  <link rel="stylesheet" href="/assets/arte-sistemica.css" />
 </head>
 <body>
 <header class="site-header">
@@ -25,75 +26,8 @@
       <p data-language-intro>Language education is understood as a field of education, critical practice and knowledge production about language. More than developing isolated skills, it brings together reading, writing, speaking, listening and reflection to expand repertoires, participation, authorship and understanding across different contexts.</p>
     </div>
 
-    <div class="language-dynamic-art concept-art language-halo-burst" aria-hidden="true">
-      <svg class="language-dynamic-art__svg" viewBox="110 0 900 520" role="presentation">
-        <defs>
-          <radialGradient id="eduCenterGlow" cx="50%" cy="50%" r="52%">
-            <stop offset="0%" stop-color="rgba(247,244,236,.98)"/>
-            <stop offset="28%" stop-color="rgba(247,244,236,.52)"/>
-            <stop offset="100%" stop-color="rgba(247,244,236,0)"/>
-          </radialGradient>
-          <filter id="eduSoftGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="2.8" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <path id="eduOrbitOne" d="M611 250 C725 202 800 188 858 206 C900 220 898 286 854 304 C790 330 696 338 564 294 C476 266 438 232 414 180"/>
-          <path id="eduOrbitTwo" d="M579 146 C522 140 460 162 412 210 C372 250 350 316 326 392"/>
-        </defs>
-
-        <g class="edu-burst__center">
-          <circle class="edu-burst__glow" cx="560" cy="250" r="176"/>
-          <circle class="edu-burst__core" cx="560" cy="250" r="32"/>
-          <circle class="edu-burst__ring" cx="560" cy="250" r="76"/>
-          <circle class="edu-burst__ring edu-burst__ring--soft" cx="560" cy="250" r="114"/>
-          <circle class="edu-burst__ring edu-burst__ring--dash" cx="560" cy="250" r="150"/>
-          <circle class="edu-burst__ring edu-burst__ring--outer" cx="560" cy="250" r="186"/>
-        </g>
-
-        <g class="edu-burst__rays">
-          <path class="edu-burst__ray" d="M560 250 L560 34"/>
-          <path class="edu-burst__ray" d="M560 250 L692 46"/>
-          <path class="edu-burst__ray" d="M560 250 L818 108"/>
-          <path class="edu-burst__ray" d="M560 250 L878 222"/>
-          <path class="edu-burst__ray" d="M560 250 L862 354"/>
-          <path class="edu-burst__ray" d="M560 250 L752 464"/>
-          <path class="edu-burst__ray" d="M560 250 L576 500"/>
-          <path class="edu-burst__ray" d="M560 250 L398 466"/>
-          <path class="edu-burst__ray" d="M560 250 L276 390"/>
-          <path class="edu-burst__ray" d="M560 250 L244 236"/>
-          <path class="edu-burst__ray" d="M560 250 L312 114"/>
-          <path class="edu-burst__ray" d="M560 250 L430 44"/>
-        </g>
-
-        <g class="edu-burst__orbits">
-          <path class="edu-burst__orbit" d="M560 98 A152 152 0 1 1 559.9 98"/>
-          <path class="edu-burst__orbit edu-burst__orbit--soft" d="M560 132 A118 118 0 1 1 559.9 132"/>
-          <path class="edu-burst__curve" d="M430 120 C460 94 500 82 554 88 C644 98 724 164 754 238 C776 292 774 358 728 416"/>
-          <path class="edu-burst__curve edu-burst__curve--soft" d="M388 318 C440 346 490 362 556 360 C648 356 732 314 784 256"/>
-        </g>
-
-        <g class="edu-burst__nodes">
-          <circle class="edu-burst__node" cx="560" cy="34" r="5.4"/>
-          <circle class="edu-burst__node" cx="818" cy="108" r="5.4"/>
-          <circle class="edu-burst__node" cx="862" cy="354" r="5.6"/>
-          <circle class="edu-burst__node" cx="752" cy="464" r="5.4"/>
-          <circle class="edu-burst__node" cx="398" cy="466" r="5.4"/>
-          <circle class="edu-burst__node" cx="276" cy="390" r="5.6"/>
-          <circle class="edu-burst__node" cx="244" cy="236" r="5.4"/>
-          <circle class="edu-burst__node" cx="312" cy="114" r="5.4"/>
-          <circle class="edu-burst__spark" cx="456" cy="146" r="2.6"/>
-          <circle class="edu-burst__spark" cx="694" cy="168" r="2.6"/>
-          <circle class="edu-burst__spark" cx="730" cy="286" r="2.4"/>
-          <circle class="edu-burst__spark" cx="490" cy="340" r="2.5"/>
-        </g>
-
-        <circle class="edu-burst__pulse" r="3.8" filter="url(#eduSoftGlow)">
-          <animateMotion dur="15s" repeatCount="indefinite" rotate="auto"><mpath href="#eduOrbitOne"/></animateMotion>
-        </circle>
-        <circle class="edu-burst__pulse edu-burst__pulse--slow" r="3.6" filter="url(#eduSoftGlow)">
-          <animateMotion dur="18s" begin="1.4s" repeatCount="indefinite" rotate="auto"><mpath href="#eduOrbitTwo"/></animateMotion>
-        </circle>
-      </svg>
+    <div class="arte arte--eixo">
+      <canvas data-arte="educacao-linguistica" aria-hidden="true"></canvas>
     </div>
   </section>
 
@@ -108,5 +42,6 @@
 <script src="/assets/site-content.js"></script>
 <script src="/assets/footer-links.js"></script>
 <script src="/assets/language-education.js?v=100"></script>
+<script src="/assets/arte-sistemica.js"></script>
 </body>
 </html>

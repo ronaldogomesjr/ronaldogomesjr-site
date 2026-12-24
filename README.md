@@ -74,7 +74,12 @@ A pasta `public/` é gerada automaticamente e não deve ser versionada.
 - `assets/academic-books-render-v79.js` — livros acadêmicos;
 - `assets/research-groups-v72.js` — redes e grupos de pesquisa;
 - `assets/supervisions-render.js` — orientações;
-- `assets/design-system.js`, `technology-system.js` e `language-education.js` — artes dinâmicas.
+- `assets/cms-render.js` — artigos e capítulos;
+- `assets/publicacoes-por-ano.js` — agrupamento por ano e autoria nas três listas de publicações;
+- `assets/design-system.js`, `technology-system.js` e `language-education.js` — textos das páginas conceituais;
+- `assets/arte-sistemica.js` e `arte-sistemica.css` — artes em movimento da página inicial e das páginas conceituais.
+
+Na página inicial, o build insere nome, vínculo (texto da página Sobre) e trabalhos recentes. Entram as publicações marcadas como "Destaque" no painel, até três; sem nenhuma marcada, entram as três mais recentes.
 
 Arquivos antigos sem referência foram removidos na limpeza v94. Não crie novas cópias numeradas quando uma query string de versão, como `?v=94`, for suficiente.
 

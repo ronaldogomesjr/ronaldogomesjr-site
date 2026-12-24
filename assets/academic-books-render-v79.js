@@ -54,18 +54,15 @@
     const imageURL = normalizeImageURL(item.imagem || item.capa || item.image || item.cover);
     const imageAlt = lang === "en" ? `Cover of ${title}` : `Capa de ${title}`;
     const linkLabel = lang === "en" ? "Access →" : "Acessar →";
-    const meta = [item.autores, item.veiculo, item.ano].filter(Boolean).join(". ");
 
     return `
-      <article class="section-row academic-book-row">
-        <h2>${escapeHTML(item.ano || "")}</h2>
-        <div class="publication-details academic-book-details">
-          ${imageURL ? `<img class="academic-book-cover" src="${escapeHTML(imageURL)}" alt="${escapeHTML(imageAlt)}" loading="lazy" decoding="async">` : ""}
-          <p class="publication-title academic-book-title"><strong>${escapeHTML(title)}</strong></p>
-          ${meta ? `<p class="academic-book-meta">${escapeHTML(meta)}</p>` : ""}
-          ${externalLink(item.link, linkLabel)}
-        </div>
-      </article>
+      <div class="academic-book-details">
+        ${imageURL ? `<img class="academic-book-cover" src="${escapeHTML(imageURL)}" alt="${escapeHTML(imageAlt)}" loading="lazy" decoding="async">` : ""}
+        <h3 class="publication-title academic-book-title">${escapeHTML(title)}</h3>
+        ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
+        ${item.veiculo ? `<p class="publication-source">${escapeHTML(String(item.veiculo).trim())}</p>` : ""}
+        ${externalLink(item.link, linkLabel)}
+      </div>
     `;
   }
 
@@ -82,7 +79,7 @@
       const items = deduplicate(sortedVisible(data.items));
 
       element.innerHTML = items.length
-        ? items.map((item) => bookHTML(item, lang)).join("")
+        ? PublicacoesPorAno.agrupa(items, (item) => bookHTML(item, lang))
         : (lang === "en"
           ? '<p class="cms-message">No academic books have been added yet.</p>'
           : '<p class="cms-message">Nenhum livro acadêmico foi adicionado ainda.</p>');

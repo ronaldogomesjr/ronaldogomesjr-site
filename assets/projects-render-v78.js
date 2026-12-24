@@ -74,6 +74,17 @@
       });
   }
 
+  // O resumo é a primeira frase da descrição; o restante abre em "Ler mais".
+  function splitDescription(text) {
+    const clean = String(text || "").trim();
+    const match = clean.slice(60).match(/[.!?](?=\s+\p{Lu})/u);
+    if (!match) return [clean, ""];
+    const end = 60 + match.index + 1;
+    return [clean.slice(0, end), clean.slice(end).trim()];
+  }
+
+  let restCount = 0;
+
   function projectHTML(item, lang) {
     const title = localized(item, lang, "titulo");
     const description = localized(item, lang, "descricao");
@@ -82,14 +93,20 @@
     const meta = [period, partners].filter(Boolean).join(" · ");
     const url = projectLink(item, lang);
     const linkLabel = lang === "en" ? "Access →" : "Acessar →";
+    const [summary, rest] = splitDescription(description);
+    const restId = `project-rest-${restCount += 1}`;
 
     return `
       <article class="section-row project-row">
         <h2>${escapeHTML(title)}</h2>
         <div>
-          ${description ? `<p>${escapeHTML(description)}</p>` : ""}
+          ${summary ? `<p>${escapeHTML(summary)}</p>` : ""}
+          ${rest ? `<div class="project-rest" id="${restId}"><p>${escapeHTML(rest)}</p></div>` : ""}
           ${meta ? `<p class="item-meta">${escapeHTML(meta)}</p>` : ""}
-          ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>` : ""}
+          ${rest || url ? `<div class="project-actions">
+            ${rest ? `<button type="button" class="project-toggle" aria-expanded="false" aria-controls="${restId}">${lang === "en" ? "Read more" : "Ler mais"}</button>` : ""}
+            ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${linkLabel}</a>` : ""}
+          </div>` : ""}
         </div>
       </article>
     `;
@@ -97,6 +114,14 @@
 
   async function render(element) {
     const lang = element.dataset.lang === "en" ? "en" : "pt";
+
+    element.addEventListener("click", (event) => {
+      const button = event.target.closest(".project-toggle");
+      if (!button) return;
+      const open = button.closest(".project-row").classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = lang === "en" ? (open ? "Read less" : "Read more") : (open ? "Ler menos" : "Ler mais");
+    });
 
     try {
       const response = await fetch(`/content/projetos.json?v=${Date.now()}`, {

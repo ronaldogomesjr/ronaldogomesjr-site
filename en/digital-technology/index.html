@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/assets/style.css?v=94" />
   <link rel="stylesheet" href="/assets/technology-system.css?v=3" />
   <link rel="stylesheet" href="/assets/concept-pages.css?v=8" />
+  <link rel="stylesheet" href="/assets/arte-sistemica.css" />
 </head>
 <body>
 <header class="site-header">
@@ -25,70 +26,8 @@
       <p data-tech-intro>Digital technology is understood as infrastructure, language and social practice that mediates learning, communication and acts of authorship. More than tools, devices, networks and platforms constitute sociotechnical ecosystems that reorganise time, space and ways of participating, collaborating and making meaning.</p>
     </div>
 
-    <div class="tech-directional-grid concept-art" aria-hidden="true">
-      <svg class="tech-directional-grid__svg" viewBox="0 0 940 520" role="presentation">
-        <defs>
-          <filter id="techGridGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-          <path id="techDiagA" d="M120 392 L292 246 L446 312 L618 188 L790 254 L914 146"/>
-          <path id="techDiagB" d="M98 306 L244 184 L402 246 L560 140 L720 202 L882 120"/>
-          <path id="techDiagC" d="M160 438 L316 332 L470 384 L654 274 L804 332 L920 262"/>
-          <path id="techDiagD" d="M232 118 L380 202 L552 96 L714 184 L860 102"/>
-        </defs>
-
-        <g class="tech-directional-grid__back">
-          <path class="tech-directional-grid__line tech-directional-grid__line--soft" d="M82 422 L264 270 L420 334 L602 204 L782 268 L920 158"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--soft" d="M86 334 L228 214 L388 276 L548 168 L708 226 L884 138"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--soft" d="M118 246 L266 136 L418 198 L572 102 L742 162 L900 88"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--soft" d="M184 458 L360 340 L520 394 L688 292 L846 346 L924 306"/>
-
-          <path class="tech-directional-grid__cross" d="M208 88 L760 456"/>
-          <path class="tech-directional-grid__cross" d="M120 170 L694 470"/>
-          <path class="tech-directional-grid__cross" d="M338 78 L862 392"/>
-          <path class="tech-directional-grid__cross" d="M462 66 L926 332"/>
-          <path class="tech-directional-grid__cross" d="M248 458 L760 118"/>
-          <path class="tech-directional-grid__cross" d="M120 406 L656 92"/>
-          <path class="tech-directional-grid__cross" d="M92 304 L548 84"/>
-        </g>
-
-        <g class="tech-directional-grid__main">
-          <path class="tech-directional-grid__line tech-directional-grid__line--main" d="M120 392 L292 246 L446 312 L618 188 L790 254 L914 146"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--main tech-directional-grid__line--delay" d="M98 306 L244 184 L402 246 L560 140 L720 202 L882 120"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--main tech-directional-grid__line--delayB" d="M160 438 L316 332 L470 384 L654 274 L804 332 L920 262"/>
-          <path class="tech-directional-grid__line tech-directional-grid__line--main tech-directional-grid__line--delayC" d="M232 118 L380 202 L552 96 L714 184 L860 102"/>
-        </g>
-
-        <g class="tech-directional-grid__nodes">
-          <circle class="tech-directional-grid__node tech-directional-grid__node--big" cx="292" cy="246" r="5.6"/>
-          <circle class="tech-directional-grid__node" cx="446" cy="312" r="4.6"/>
-          <circle class="tech-directional-grid__node tech-directional-grid__node--big" cx="618" cy="188" r="5.8"/>
-          <circle class="tech-directional-grid__node" cx="790" cy="254" r="4.8"/>
-          <circle class="tech-directional-grid__node" cx="244" cy="184" r="4.8"/>
-          <circle class="tech-directional-grid__node" cx="560" cy="140" r="4.5"/>
-          <circle class="tech-directional-grid__node tech-directional-grid__node--big" cx="804" cy="332" r="5.4"/>
-          <circle class="tech-directional-grid__node" cx="380" cy="202" r="4.2"/>
-          <circle class="tech-directional-grid__node" cx="714" cy="184" r="4.2"/>
-          <circle class="tech-directional-grid__spark" cx="508" cy="270" r="2.5"/>
-          <circle class="tech-directional-grid__spark" cx="676" cy="238" r="2.2"/>
-          <circle class="tech-directional-grid__spark" cx="348" cy="286" r="2.3"/>
-          <circle class="tech-directional-grid__spark" cx="630" cy="332" r="2.2"/>
-        </g>
-
-        <circle class="tech-directional-grid__pulse" r="3.8" filter="url(#techGridGlow)">
-          <animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#techDiagA"/></animateMotion>
-        </circle>
-        <circle class="tech-directional-grid__pulse tech-directional-grid__pulse--late" r="3.6" filter="url(#techGridGlow)">
-          <animateMotion dur="12s" begin="1.8s" repeatCount="indefinite" rotate="auto"><mpath href="#techDiagB"/></animateMotion>
-        </circle>
-        <circle class="tech-directional-grid__pulse tech-directional-grid__pulse--late" r="3.6" filter="url(#techGridGlow)">
-          <animateMotion dur="16s" begin=".8s" repeatCount="indefinite" rotate="auto"><mpath href="#techDiagC"/></animateMotion>
-        </circle>
-        <circle class="tech-directional-grid__pulse" r="3.4" filter="url(#techGridGlow)">
-          <animateMotion dur="11s" begin="2.4s" repeatCount="indefinite" rotate="auto"><mpath href="#techDiagD"/></animateMotion>
-        </circle>
-      </svg>
+    <div class="arte arte--eixo">
+      <canvas data-arte="tecnologia-digital" aria-hidden="true"></canvas>
     </div>
   </section>
 
@@ -103,5 +42,6 @@
 <script src="/assets/site-content.js"></script>
 <script src="/assets/footer-links.js"></script>
 <script src="/assets/technology-system.js?v=100"></script>
+<script src="/assets/arte-sistemica.js"></script>
 </body>
 </html>

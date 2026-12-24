@@ -6,6 +6,7 @@
   <title>Ronaldo Gomes Jr.</title>
   <meta name="description" content="Ronaldo Gomes Jr." />
   <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/assets/arte-sistemica.css" />
 </head>
 <body>
 
@@ -30,16 +31,16 @@
 
 <main class="home-shell">
   <section class="hero-editorial">
-    <div class="keyword-list hero-keywords" aria-label="Eixos conceituais" data-home-keywords></div>
+    <header class="home-person" data-home-person></header>
+    <div class="keyword-list hero-keywords" role="navigation" aria-label="Conceptual axes" data-home-keywords></div>
     <div class="intro-copy hero-intro" data-home-intro></div>
-    
-
-
-
-<div class="hero-system hero-network" aria-label="Rede sistêmica abstrata em movimento">
-  <canvas class="network-canvas" data-network-canvas aria-hidden="true"></canvas>
-</div>
-
+    <div class="arte arte--inicial">
+      <canvas data-arte="inicial" aria-hidden="true"></canvas>
+    </div>
+  </section>
+  <section class="home-recent">
+    <h2>recent work</h2>
+    <ul data-home-recent></ul>
   </section>
 </main>
 <footer class="site-footer" data-site-footer data-lang="en"><a href="#">Email</a></footer>
@@ -47,6 +48,6 @@
 <script src="/assets/site-content.js"></script>
 <script src="/assets/home-content.js"></script>
 <script src="/assets/footer-links.js"></script>
-<script src="/assets/network.js"></script>
+<script src="/assets/arte-sistemica.js"></script>
 </body>
 </html>

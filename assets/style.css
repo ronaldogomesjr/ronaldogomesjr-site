@@ -2535,3 +2535,70 @@ body .hero-system.hero-network .network-canvas {
     width: min(100%, 460px);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Etapa 2 — refinamento visual, dezembro 2026
+   -------------------------------------------------------------------------- */
+
+/* Em telas largas, menu e rodapé acompanham a largura do conteúdo. */
+body .site-header, body .site-footer {
+  padding-inline: max(var(--gutter), calc((100% - var(--content-width)) / 2 + var(--gutter)));
+}
+
+/* Transição leve entre páginas, só para quem não prefere menos movimento. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+}
+
+/* A marca liga os três pontos. */
+body .brand-dots { position: relative; }
+body .brand-dots::after {
+  content: ""; position: absolute; left: 4px; right: 4px; top: calc(50% - .5px); height: 1px;
+  background: var(--muted); transform: scaleX(0); transform-origin: left; transition: transform .5s ease;
+}
+body .brand:hover .brand-dots::after, body .brand:focus-visible .brand-dots::after { transform: scaleX(1); }
+
+/* Publicações: um bloco por ano. */
+body .year-group > h2 {
+  font-family: var(--serif) !important; font-size: 2.05rem !important; font-weight: 400 !important;
+  line-height: 1.1 !important; letter-spacing: -.035em !important;
+}
+.year-items { display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
+body .year-items .publication-title { margin: 0; font-weight: 400; }
+body .year-items .publication-authors { margin-top: 7px; }
+body .year-items .publication-authors strong { color: var(--ink); font-weight: 700; }
+@media (min-width: 981px) {
+  body .year-group > h2 { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; }
+}
+
+/* Projetos: resumo, com o restante em "Ler mais". */
+.project-rest {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .45s ease, visibility .45s;
+}
+.project-rest > p { overflow: hidden; min-height: 0; }
+.project-row.is-open .project-rest { grid-template-rows: 1fr; visibility: visible; }
+.project-row.is-open .project-rest > p { padding-top: .6em; }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; margin-top: 6px; }
+.project-toggle {
+  min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 700 var(--label-size)/1.6 var(--sans); letter-spacing: .015em; color: var(--teal);
+}
+.project-toggle:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-rest, body .brand-dots::after { transition: none; }
+}
+
+/* Livros acadêmicos: capa ao lado dos dados. */
+body .year-items .academic-book-details:has(> .academic-book-cover) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
+  column-gap: 24px; justify-items: start;
+}
+body .year-items .academic-book-details > * { grid-column: 2; }
+body .year-items .academic-book-details > .academic-book-cover { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+body .year-items .academic-book-details > a { align-self: start; }
+
+body .project-details .project-actions a { margin-top: 0; }
+body .project-actions { align-items: baseline; }

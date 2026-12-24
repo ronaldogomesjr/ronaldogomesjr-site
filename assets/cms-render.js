@@ -51,32 +51,11 @@
 
   function publicationHTML(item, lang) {
     const label = lang === "en" ? "Access →" : "Acessar →";
-
-    if (item.tipo === "artigo") {
-      const authors = String(item.autores || "").trim();
-      const source = [item.veiculo, item.ano].filter(Boolean).join(" · ");
-      return `
-        <article class="section-row">
-          <h2>${escapeHTML(item.ano || "")}</h2>
-          <div class="publication-details">
-            <p class="publication-title"><strong>${escapeHTML(item.titulo)}</strong></p>
-            ${authors ? `<p class="publication-authors">${escapeHTML(authors)}</p>` : ""}
-            ${source ? `<p class="publication-source">${escapeHTML(source)}</p>` : ""}
-            ${externalLink(item.link, label)}
-          </div>
-        </article>
-      `;
-    }
-
-    const meta = [item.autores, item.veiculo, item.ano].filter(Boolean).join(". ");
     return `
-      <article class="section-row">
-        <h2>${escapeHTML(item.ano || "")}</h2>
-        <div>
-          <p><strong>${escapeHTML(item.titulo)}</strong>${meta ? "<br>" + escapeHTML(meta) : ""}</p>
-          ${externalLink(item.link, label)}
-        </div>
-      </article>
+      <h3 class="publication-title">${escapeHTML(String(item.titulo || "").trim())}</h3>
+      ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
+      ${item.veiculo ? `<p class="publication-source">${escapeHTML(String(item.veiculo).trim())}</p>` : ""}
+      ${externalLink(item.link, label)}
     `;
   }
 
@@ -252,7 +231,7 @@
             return true;
           });
 
-        element.innerHTML = items.length ? items.map((item) => publicationHTML(item, lang)).join("") : emptyMessage(lang);
+        element.innerHTML = items.length ? PublicacoesPorAno.agrupa(items, (item) => publicationHTML(item, lang)) : emptyMessage(lang);
       }
 
       if (kind === "projetos") {
