@@ -2,7 +2,7 @@
   Artes do site: uma arte mãe e três filhas, feitas com os mesmos 40 pontos.
     inicial               a mãe: pontos dispersos à deriva, que se ligam quando se aproximam
     design                os pontos formam uma folha em cinco dobraduras, da folha ao voo, que recomeça o processo
-    tecnologia-digital    os pontos marcam rotas que se cruzam e se ligam, com sinais circulando
+    tecnologia-digital    os pontos formam uma ponte entre duas pessoas, que trocam mensagens
     educacao-linguistica  os pontos contornam cinco balões de fala, que conversam
   Nas filhas, os pontos formam cinco fios de oito. Na mãe, os oito de cada fio já são vizinhos.
   Uso: <canvas data-arte="inicial | design | tecnologia-digital | educacao-linguistica">
@@ -38,7 +38,7 @@
   const LUGARES = [[-0.9,0.15],[0.02,-0.25],[0.18,-0.39],[0.29,0.9],[0.53,-0.83],[-0.67,-0.04],[-0.07,-0.15],[0.16,-0.18],[0.19,0.55],[0.41,-0.33],[-0.46,0.12],[-0.23,-0.14],[0.39,-0.03],[-0.07,0.64],[0.56,-0.04],[-0.32,0.18],[-0.02,0.04],[0.39,0.11],[-0.21,0.66],[0.63,0.08],[-0.27,0.34],[-0.22,0.08],[0.39,0.28],[-0.35,0.56],[0.91,0.13],[-0.44,0.34],[-0.36,-0.09],[0.63,0.32],[-0.1,0.43],[0.89,-0.1],[-0.56,0.48],[-0.38,-0.3],[0.57,0.46],[-0.02,0.28],[0.9,-0.38],[-0.59,0.64],[-0.51,-0.43],[0.71,0.65],[0.16,0.33],[0.65,-0.33]];
   const TAMANHOS = LUGARES.map((_, k) => (k >= GRANDE ? [12.5, 10, 13.5, 11, 9.5][k - GRANDE] : 2.4 + 4.6 * acaso(k + 50) ** 1.4));
   const abre = (x) => Math.sign(x) * Math.abs(x) ** .72 * .93; // espalha a nuvem pelo espaço
-  const ABERTO = (q) => (q < POR_FIO - 1 ? .62 : 0), FECHADO = () => .66;
+  const FECHADO = () => .66;
   const vaga = (k, t, n) => { const f = acaso(k + 90) * TAU, v = .21 + acaso(k + 130) * .21; return n ? Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5) : Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3); };
   const arqueado = (A, B, arco) => { const M = [(A[0] + B[0]) / 2 - (B[1] - A[1]) * arco, (A[1] + B[1]) / 2 + (B[0] - A[0]) * arco]; return (q) => [0, 1].map((e) => (1 - q) ** 2 * A[e] + 2 * q * (1 - q) * M[e] + q * q * B[e]); };
   const arco = (i, j) => (acaso(i * 41 + j) - .5) * .6;
@@ -105,45 +105,43 @@
     brilho: (k, t) => ativa(fioDe(k), t) * .35
   };
 
-  /* ---------- Tecnologia digital: circular ---------- */
-  // Cinco rotas de comprimentos e direções diferentes, só com retas e ângulos de 45 graus.
-  const ROTAS = [
-    [[0, 3], [2, 3], [3, 2], [5, 2], [6, 1], [8, 1], [9, 2], [11, 2]],
-    [[1, 0], [2.5, 0], [4, 1.5], [4, 3], [5, 4], [6.5, 4], [7.5, 5], [9, 5]],
-    [[0, 6], [1.5, 6], [2.5, 7], [4.5, 7], [5.5, 6], [7.5, 6], [8.5, 7], [11, 7]],
-    [[12, 4], [10.5, 4], [9.5, 3], [8, 3], [6.5, 3], [5, 4.5], [3.7, 4.5], [2.2, 4.5]],
-    [[3.5, 8], [5, 8], [6.5, 6.5], [6.5, 5.2], [8.2, 3.5], [8.2, 2], [9.7, .5], [11.3, .5]]
+  /* ---------- Tecnologia digital: ponte ---------- */
+  // Uma ponte liga duas pessoas: as mensagens passam por ela nos dois sentidos.
+  const CHAO = -.16, CORRIMAO = -.33, PILAR = .68, ARCO = [-.6, .6, .4]; // alturas do caminho e do corrimão, lugar dos pilares, vão do arco
+  const noArco = (x) => mistura(CHAO + .05, ARCO[2], (x / ARCO[1]) ** 2);
+  const pilar = (m) => [[m - .08, CHAO], [m + .08, CHAO], [m + .08, .6], [m + .15, .6], [m + .15, .72], [m - .15, .72], [m - .15, .6], [m - .08, .6]];
+  const PONTE = [
+    [-1.04, -.79, -.49, -.2, .12, .4, .73, 1.04].map((x) => [x, CORRIMAO]), [1.04, .85, .56, .27, -.04, -.35, -.62, -1.04].map((x) => [x, CHAO]),
+    [-.6, -.47, -.32, -.14, .06, .24, .43, .6].map((x) => [x, noArco(x)]), pilar(-PILAR), pilar(PILAR)
   ];
-  // Ligações que abrem e fecham entre pontos próximos de rotas diferentes.
-  const PONTES = [];
-  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-    const A = ROTAS[fioDe(i)][casaDe(i)], B = ROTAS[fioDe(j)][casaDe(j)];
-    if (fioDe(i) !== fioDe(j) && Math.hypot(A[0] - B[0], A[1] - B[1]) < 1.55) PONTES.push([i, j]);
-  }
-  const corrida = (f, t) => resto(t * 1.45 + f * 4.1, POR_FIO + 2.5); // onde está o sinal de cada fio
-  const canais = {
-    fio: ABERTO,
-    dobra: () => 0,
-    pos(k, t, g) {
-      const e = Math.min(g.w * .9 / 12, g.h * .84 / 8), p = ROTAS[fioDe(k)][casaDe(k)];
-      return [(p[0] - 6) * e, (p[1] - 4) * e];
-    },
+  const agua = (x, n, t) => .62 + n * .1 + Math.sin(x * 7 + n * 1.9 - t * 1.2) * .035 + Math.sin(x * 3.1 - t * .5 + n) * .02;
+  const TRAVESSIA = .26, mensagem = (n, t) => resto(t * TRAVESSIA + n * .8, 1.6); // 0 a 1: atravessa; depois, é lida na outra margem
+  const lida = (lado, t) => { const u = mensagem(lado, t); return suave((u - .95) / .08) * (1 - suave((u - 1.4) / .18)); };
+  const naPonte = (x, y, t, g) => [(x + Math.sin(t * 1.02) * .037) * g.w * .455, (y - .06 + Math.cos(t * .9) * .039) * Math.min(g.h * .5, g.w * .5)];
+  const ponte = {
+    fio: (q, f) => (q < POR_FIO - 1 || f > 2 ? .85 : 0), dobra: (f) => (f === 2 ? 1 : 0),
+    pos(k, t, g) { const [x, y] = PONTE[fioDe(k)][casaDe(k)]; return naPonte(x, y, t, g); },
     linhas(c, P, t, g, a) {
-      PONTES.forEach(([i, j], n) => {
-        const A = P[i], B = P[j], h = suave(Math.sin(t * .65 + n * 1.9) * 1.6 + .5); if (h < .01) return;
-        c.setLineDash([1.5, 5]); risco(c, g, a * .7, 1.2); traco(c, [A, [mistura(A[0], B[0], h), mistura(A[1], B[1], h)]]); c.setLineDash([]);
-      });
-      for (let f = 0; f < FIOS; f++) for (const volta of [0, 5.2]) {
-        const s = resto(corrida(f, t) + volta, POR_FIO + 2.5), fim = POR_FIO - 1, forca = suave(s / .4) * (1 - suave((s - fim) / .9)); if (forca < .01) continue;
-        const em = (x) => { x = limita(x, 0, fim); const q = Math.min(fim - 1, Math.floor(x)), A = P[q * FIOS + f], B = P[q * FIOS + FIOS + f]; return [mistura(A[0], B[0], x - q), mistura(A[1], B[1], x - q)]; };
-        for (let q = 0; q < 9; q++) { risco(c, g, a * forca * (1 - q / 9), 3 - q * .15); traco(c, [em(s - q * .07), em(s - (q + 1) * .07)]); }
-        const p = em(s); c.fillStyle = `rgba(${g.cor.linha},${a * forca})`; c.beginPath(); c.arc(p[0], p[1], 3.2 * g.z, 0, TAU); c.fill();
+      a **= 4; const onde = (x, y) => naPonte(x, y, t, g), L = (forca, l, ...ps) => { risco(c, g, a * forca, l); traco(c, ps.map((p) => onde(...p))); };
+      L(1, 4, [-1.04, CHAO], [1.04, CHAO]); L(.9, 2, [-1.04, CORRIMAO], [1.04, CORRIMAO]);
+      for (let n = 0; n < 9; n++) { const x = -.92 + n * .23; L(.7, 1.4, [x, CORRIMAO], [x, CHAO]); }
+      for (const x of [-.47, -.32, .32, .47]) L(.7, 1.4, [x, CHAO], [x, noArco(x)]);
+      L(1, 2.4, ...Array.from({ length: 61 }, (_, i) => { const x = mistura(ARCO[0], ARCO[1], i / 60); return [x, noArco(x)]; }));
+      for (const m of [-PILAR, PILAR]) { L(.6, 1.2, [m - .08, .6], [m + .08, .6]); for (let n = 0; n < 5; n++) { const x = m + [-.02, .035, -.035, .02, -.03][n]; L(.45, 1.1, [x, -.02 + n * .125], [x + .03, -.02 + n * .125]); } }
+      for (const n of [0, 1, 2]) { risco(c, g, a * [.55, .4, .22][n], 1.2); traco(c, Array.from({ length: 41 }, (_, i) => { const x = mistura(-.42 + n * .1, .46 - n * .13, i / 40); return onde(x, agua(x, n, t)); })); }
+      for (const lado of [0, 1]) {
+        const s = lado ? 1 : -1, v = lida(lado, t), x = s * .95, e = Math.min(g.w, g.h * 1.2) * .034, p = onde(x, CHAO), cor = g.cor.eixos[lado ? 1 : 2];
+        risco(c, g, a * (.7 + v * .3), 1.5); c.beginPath(); c.arc(p[0], p[1] - e * 3.1, e * .72, 0, TAU); c.stroke(); // quem está na margem
+        c.beginPath(); c.moveTo(p[0] - e, p[1] - e * .15); c.lineTo(p[0] - e, p[1] - e); c.arc(p[0], p[1] - e, e, Math.PI, TAU); c.lineTo(p[0] + e, p[1] - e * .15); c.stroke();
+        if (v > .01) { // a mensagem lida abre um balão
+          const w = e * 2.5, h = e * 1.7, X = p[0] - s * e * .9 - w / 2, Y = p[1] - e * 6.6; c.globalAlpha = v * a; c.fillStyle = cor; c.beginPath(); c.roundRect(X, Y, w, h, e * .5); c.fill(); c.beginPath(); c.moveTo(p[0] - s * e * .5 - e * .4, Y + h - 1); c.lineTo(p[0] - s * e * .5 + e * .4, Y + h - 1); c.lineTo(p[0] - s * e * .1, Y + h + e * .7); c.fill(); c.globalAlpha = 1;
+        }
+        const u = mensagem(lado, t); if (u > 1.05) continue; const vai = (q) => { const X = mistura(-s * .9, s * .9, limita(q)); return onde(X, CHAO - .075); };
+        c.strokeStyle = c.fillStyle = cor; for (let q = 0; q < 9; q++) { c.globalAlpha = a * (1 - q / 9); c.lineWidth = (3.4 - q * .2) * g.z; traco(c, [vai(u - q * .011), vai(u - (q + 1) * .011)]); }
+        c.globalAlpha = a * (1 - suave((u - .98) / .06)); const z = vai(u); c.beginPath(); c.arc(z[0], z[1], 4.4 * g.z, 0, TAU); c.fill(); c.globalAlpha = 1;
       }
     },
-    brilho(k, t) {
-      let b = 0; for (const volta of [0, 5.2]) b = Math.max(b, 1 - Math.abs(resto(corrida(fioDe(k), t) + volta, POR_FIO + 2.5) - casaDe(k)) / .7);
-      return limita(b);
-    }
+    brilho(k, t) { if (fioDe(k) > 1) return 0; return .7 * Math.max(...[0, 1].map((n) => sino((PONTE[fioDe(k)][casaDe(k)][0] - (n ? 1 : -1) * mistura(-.9, .9, mensagem(n, t))) / .07))); }
   };
 
   /* ---------- Educação linguística: conversar ---------- */
@@ -175,7 +173,7 @@
     brilho: (k, t) => (casaDe(k) === POR_FIO - 1 ? sino((vezDe(fioDe(k), t) - .15) / .3) : fala(fioDe(k), t) * .25)
   };
 
-  const CENAS = { inicial: mae, design: dobraduras, 'tecnologia-digital': canais, 'educacao-linguistica': baloes };
+  const CENAS = { inicial: mae, design: dobraduras, 'tecnologia-digital': ponte, 'educacao-linguistica': baloes };
 
   /* ---------- Traço comum ---------- */
   function risco(c, g, a, l) { c.strokeStyle = `rgba(${g.cor.linha},${limita(a)})`; c.lineWidth = l * g.z; }
@@ -228,7 +226,7 @@
       if (viaja) A.linhas(c, P, t, gMae(), 1 - suave(s / .9));
       B.linhas(c, Q, t, filha ? g : gMae(), viaja ? suave((s - VIAGEM * .75) / 1.1) : 1);
       for (let f = 0; f < FIOS; f++) for (let q = 0; q < POR_FIO; q++) {
-        const em = (n) => P[resto(n, POR_FIO) * FIOS + f], e = K[q * FIOS + f], F = filha ? fioDe(ordem[f]) : f, forca = mistura(A.fio(q), B.fio(q), e); if (forca < .01) continue;
+        const em = (n) => P[resto(n, POR_FIO) * FIOS + f], e = K[q * FIOS + f], F = filha ? fioDe(ordem[f]) : f, forca = mistura(A.fio(q, f), B.fio(q, F), e); if (forca < .01) continue;
         const volta = mistura(A.fio(POR_FIO - 1), B.fio(POR_FIO - 1), total) > .3, ultimo = POR_FIO - 1;
         const a = !volta && q === 0 ? em(0) : em(q - 1), z = !volta && q >= ultimo - 1 ? em(ultimo) : em(q + 2);
         risco(c, g, forca, 1.35); c.beginPath(); c.moveTo(...em(q)); ligaCurva(c, a, em(q), em(q + 1), z, mistura(A.dobra(f, q), B.dobra(F, q), total)); c.stroke();
