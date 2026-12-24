@@ -132,6 +132,9 @@
         const d = Math.hypot(x - g.puxa[0], y - g.puxa[1]), f = Math.exp(-((d / (g.m * .2)) ** 2)) * .45 * g.puxa[2];
         x += (g.puxa[0] - x) * f; y += (g.puxa[1] - y) * f;
       }
+      // Perto da borda, o deslocamento perde força para nada sair da tela.
+      const b = g.w * .42, f = g.w * .055;
+      if (Math.abs(x) > b) x = Math.sign(x) * (b + f * Math.tanh((Math.abs(x) - b) / f));
       return [x, y];
     },
     linhas(c, P, t, g, a) {
