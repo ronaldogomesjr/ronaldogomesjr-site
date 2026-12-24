@@ -20,6 +20,7 @@
   }));
 
   const CLARO = { linha: '71,83,79', fundo: '#faf9f6', eixos: ['#687d64', '#255a60', '#a47744'] };
+  const NOTURNO = { linha: '196,206,198', fundo: '#141a19', eixos: ['#9db398', '#8fc0c5', '#d3a878'] }; // página inicial na versão escura
   const ESCURO = { linha: '247,244,236', fundo: null, eixos: ['#cfddc6', '#b5d3da', '#efd2a6'], proprio: '#fbf8f0' };
 
   /* ---------- Página inicial: conectar ---------- */
@@ -314,7 +315,8 @@
   const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
   function Sistema (tela, { cena = 'inicial', tom = 'escuro' } = {}) {
-    const c = tela.getContext('2d'), cor = tom === 'claro' ? CLARO : ESCURO;
+    const c = tela.getContext('2d'), paleta = () => (tom !== 'claro' ? ESCURO : document.documentElement.dataset.tema === 'escuro' ? NOTURNO : CLARO);
+    let cor = paleta();
     const g = { w: 0, h: 0, m: 0, z: 1, cor, mouse: null, puxa: null, ondas: [], S: {} };
     // Cenas com memória começam já em andamento.
     const prepara = (n) => { if (CENAS[n].inicia && !g.S[n]) { g.S[n] = CENAS[n].inicia(); for (let k = 0; k < 300; k++) CENAS[n].avanca(g.S[n], .05, { w: 1, h: 1 }); } };
@@ -383,6 +385,8 @@
       const r = tela.getBoundingClientRect(); g.mouse = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2];
     });
     tela.addEventListener('pointerleave', () => { g.mouse = null; });
+
+    document.addEventListener('tema', () => { cor = g.cor = paleta(); desenha(); });
 
     const api = {
       cena(nome) {

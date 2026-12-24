@@ -2561,8 +2561,7 @@ body .brand:hover .brand-dots::after, body .brand:focus-visible .brand-dots::aft
 
 /* Publicações: um bloco por ano. */
 body .year-group > h2 {
-  font-family: var(--serif) !important; font-size: 2.05rem !important; font-weight: 400 !important;
-  line-height: 1.1 !important; letter-spacing: -.035em !important;
+  font-variant-numeric: tabular-nums;
 }
 .year-items { display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
 body .year-items .publication-title { margin: 0; font-weight: 400; }
@@ -2602,3 +2601,114 @@ body .year-items .academic-book-details > a { align-self: start; }
 
 body .project-details .project-actions a { margin-top: 0; }
 body .project-actions { align-items: baseline; }
+
+/* --------------------------------------------------------------------------
+   Tipografia — seis tamanhos para todo o site.
+   Lora: títulos de página, seções e obras. Inter: leitura, dados e navegação.
+   Para mudar um tamanho, altere só os valores abaixo.
+   -------------------------------------------------------------------------- */
+:root {
+  --t-titulo: 2.75rem;  /* 44px: título de página e eixos da página inicial */
+  --t-secao: 1.5rem;    /* 24px: seções, anos e perspectiva */
+  --t-obra: 1.125rem;   /* 18px: publicações, projetos, coleções e marca */
+  --t-texto: 1rem;      /* 16px: leitura */
+  --t-apoio: .875rem;   /* 14px: autoria, fonte, datas e links */
+  --t-menu: .8125rem;   /* 13px: menu e rodapé */
+  --body-size: var(--t-texto);
+  --label-size: var(--t-apoio);
+}
+@media (max-width: 760px) {
+  :root { --t-titulo: 2rem; --t-secao: 1.375rem; --t-obra: 1.0625rem; }
+}
+
+html body .page-hero h1,
+html body .concept-page .concept-copy.page-hero h1,
+html body .hero-keywords .keyword {
+  font-family: var(--serif) !important; font-size: var(--t-titulo) !important; font-weight: 400 !important;
+  line-height: 1.15 !important; letter-spacing: -.035em !important;
+}
+html body .hero-keywords .keyword { font-size: min(var(--t-titulo), 10.4cqi) !important; }
+html body .page-hero h1, html body .concept-page .concept-copy.page-hero h1 { margin-bottom: 16px !important; }
+
+html body .research-groups-section > h2.networks-section-title,
+html body .supervision-group-title,
+html body .home-recent h2,
+html body .year-group > h2,
+html body .concept-page .concept-perspective-heading h2 {
+  font-family: var(--serif) !important; font-size: var(--t-secao) !important; font-weight: 400 !important;
+  line-height: 1.25 !important; letter-spacing: -.02em !important;
+}
+
+html body .section-row .publication-title,
+html body .section-row .supervision-work-title,
+html body .section-row > h2:not(.year-group > h2),
+html body .section-row .textbook-heading > h2,
+html body .research-group-item h3,
+html body .home-recent h3 {
+  font-family: var(--serif) !important; font-size: var(--t-obra) !important; font-weight: 400 !important;
+  line-height: 1.4 !important; letter-spacing: -.01em !important;
+}
+
+html body .page-hero p,
+html body .concept-page .concept-copy.page-hero p,
+html body .concept-page .concept-perspective-copy,
+html body .intro-copy p,
+html body .section-row p {
+  font-family: var(--sans) !important; font-size: var(--t-texto) !important; line-height: 1.65 !important;
+}
+html body .supervision-student h2 {
+  font-family: var(--sans) !important; font-size: var(--t-texto) !important; font-weight: 700 !important;
+  line-height: 1.5 !important; letter-spacing: 0 !important;
+}
+
+html body .publication-details .publication-authors,
+html body .publication-details .publication-source,
+html body .section-row .item-meta,
+html body .section-row .supervision-years,
+html body .home-recent p {
+  font-size: var(--t-apoio) !important; line-height: 1.6 !important; letter-spacing: 0 !important;
+}
+html body .section-row .item-meta { margin-top: 6px; }
+html body .supervision-group { padding-top: 26px; }
+
+html body .brand-name { font-size: var(--t-obra) !important; letter-spacing: -.04em !important; }
+html body .main-nav, html body .main-nav .lang-link, html body .site-footer {
+  font-size: var(--t-menu); letter-spacing: .04em;
+}
+
+/* --------------------------------------------------------------------------
+   Versão escura — html[data-tema="escuro"], escolhida no botão do cabeçalho.
+   -------------------------------------------------------------------------- */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #141a19; --paper: #1b2321; --ink: #ece9e1; --muted: #b0b8b2;
+  --line: #2b3532; --section-rule: #3c4844;
+  --sage: #9db398; --teal: #8fc0c5; --sand: #d3a878;
+}
+html[data-tema="escuro"]:has(.design-page) { --design-bg: #2a3529; }
+html[data-tema="escuro"]:has(.tech-page) { --tech-bg: #1d343c; --tech-bg-deep: #182b32; }
+html[data-tema="escuro"]:has(.language-page) { --language-bg: #3e2c1c; --language-bg-deep: #342517; }
+
+.theme-toggle {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 44px; height: 44px; margin: 0 -11px 0 -14px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+}
+.theme-toggle:hover { color: var(--teal); }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform .5s ease; }
+.theme-toggle path { fill: currentColor; stroke: none; }
+[data-tema="escuro"] .theme-toggle svg { transform: rotate(180deg); }
+@media (min-width: 1201px) {
+  body .main-nav { margin-left: auto; }
+  body .theme-toggle { order: 3; }
+}
+@media (max-width: 1200px) {
+  body .site-header { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; }
+  body .theme-toggle { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: none; } }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}

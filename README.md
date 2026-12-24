@@ -79,9 +79,13 @@ A pasta `public/` é gerada automaticamente e não deve ser versionada.
 - `assets/design-system.js`, `technology-system.js` e `language-education.js` — textos das páginas conceituais;
 - `assets/arte-sistemica.js` e `arte-sistemica.css` — artes em movimento da página inicial e das páginas conceituais.
 
-Na página inicial, o build insere nome, vínculo (texto da página Sobre) e trabalhos recentes. Entram as publicações marcadas como "Destaque" no painel, até três; sem nenhuma marcada, entram as três mais recentes.
+Na página inicial, o build insere os trabalhos recentes. Entram as publicações marcadas como "Destaque" no painel, até três; sem nenhuma marcada, entram as três mais recentes.
 
 Arquivos antigos sem referência foram removidos na limpeza v94. Não crie novas cópias numeradas quando uma query string de versão, como `?v=94`, for suficiente.
+
+## Tipografia e versões clara e escura
+
+Os seis tamanhos de fonte e as cores da versão escura ficam no fim de `assets/style.css`. A versão clara é a padrão; o botão do cabeçalho troca a versão e guarda a escolha no navegador. O build insere o botão e o carregamento inicial do tema; o clique fica em `assets/site.js`.
 
 ## Painel de conteúdo
 

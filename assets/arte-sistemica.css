@@ -16,27 +16,19 @@
 .esta-pausado .arte-pausa__seguir { display: block; }
 
 /* Página inicial */
-body .hero-editorial {
-  grid-template-areas: "person system" "keywords system" "intro system";
-  grid-template-rows: min-content min-content min-content;
-}
-body .home-person { grid-area: person; max-width: 46ch; }
-body .home-person h1 { margin: 0; font: 700 1rem/1.5 var(--sans); letter-spacing: 0; color: var(--ink); }
-body .home-person p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--muted); }
 .arte--inicial { grid-area: system; align-self: center; width: 100%; height: clamp(520px, 44vw, 660px); color: var(--ink); }
 body .keyword i { transition: box-shadow .4s; }
 body .keyword:hover i, body .keyword:focus-visible i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px currentColor; }
 
 .home-recent { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--section-rule); }
 .home-recent h2 {
-  margin: 0 0 20px; font-family: var(--serif); font-weight: 400;
-  font-size: clamp(1.5rem, 2vw, 1.75rem); line-height: 1.2; letter-spacing: -.045em;
+  margin: 0 0 20px;
 }
 .home-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 3vw, 52px); margin: 0; padding: 0; list-style: none; }
-.home-recent h3 { margin: 0; font: 400 1.125rem/1.42 var(--serif); letter-spacing: -.015em; }
+.home-recent h3 { margin: 0; }
 .home-recent a { color: var(--ink); text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .3s; }
 .home-recent a:hover, .home-recent a:focus-visible { text-decoration-color: currentColor; }
-.home-recent p { margin: 8px 0 0; font-size: .9375rem; line-height: 1.5; color: var(--muted); }
+.home-recent p { margin: 6px 0 0; color: var(--muted); }
 
 /* Páginas dos eixos: a arte ocupa mais espaço e o vazio sob o texto diminui. */
 .arte--eixo { width: 100%; height: clamp(430px, 38vw, 580px); color: #fbf8f0; }
@@ -53,10 +45,6 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
   .arte--eixo { height: min(88vw, 540px); }
 }
 @media (max-width: 980px) {
-  body .hero-editorial {
-    grid-template-areas: "person" "keywords" "system" "intro";
-    grid-template-rows: auto;
-  }
   .arte--inicial { height: min(90vw, 520px); }
 }
 @media (max-width: 760px) {

@@ -347,15 +347,8 @@ function headTags(html, url, ptURL, enURL, lang) {
 `;
 }
 
-// Página inicial: nome, vínculo (texto da página Sobre) e trabalhos recentes.
-const siteData = readJSON(path.join(root, "content", "site.json"), {});
+// Página inicial: trabalhos recentes.
 const publicationsData = readJSON(path.join(root, "content", "publicacoes.json"), { items: [] });
-
-function homePersonHTML(lang) {
-  const name = (siteData.brand && siteData.brand.aria_label) || "Ronaldo Gomes Jr.";
-  const about = field(findPage("sobre", "", lang), "intro", lang);
-  return `<h1>${escapeHTML(name)}</h1>${about ? `<p>${escapeHTML(about)}</p>` : ""}`;
-}
 
 // Usa os itens marcados como "Destaque" no painel. Sem nenhum, os três mais recentes.
 function recentWorks() {
@@ -392,7 +385,6 @@ for (const [ptURL, enURL] of routes) {
     if (url === `/${lang}/`) {
       const intro = homeData[lang] && Array.isArray(homeData[lang].intro) ? homeData[lang].intro[0] : "";
       html = updateMeta(html, { [`meta_description_${lang}`]: summarize(intro) }, lang);
-      html = replaceElementContent(html, "data-home-person", homePersonHTML(lang).replaceAll("$", "$$$$"));
       html = replaceElementContent(html, "data-home-recent", recentWorksHTML(lang).replaceAll("$", "$$$$"));
     }
     html = html.replace(
@@ -402,6 +394,25 @@ for (const [ptURL, enURL] of routes) {
     html = html.replace("</head>", () => `${headTags(html, url, ptURL, enURL, lang)}</head>`);
     fs.writeFileSync(filePath, html, "utf8");
   }
+}
+
+// Versões clara e escura: o tema guardado entra antes da primeira pintura da página
+// e o botão fica no cabeçalho. O clique é tratado em assets/site.js.
+const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro"}catch(e){}</script>';
+
+function themeButton(lang) {
+  const label = lang === "en" ? "Dark theme" : "Versão escura";
+  return `<button type="button" class="theme-toggle" aria-pressed="false" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z"/></svg></button>\n  `;
+}
+
+const notFound = path.join(out, "404.html");
+for (const filePath of [notFound, ...walkHtml(path.join(out, "pt")), ...walkHtml(path.join(out, "en"))]) {
+  if (!fs.existsSync(filePath)) continue;
+  const html = fs.readFileSync(filePath, "utf8");
+  const lang = /<html[^>]+lang="en/i.test(html) ? "en" : "pt";
+  fs.writeFileSync(filePath, html
+    .replace(/<link rel="stylesheet"/, () => `${themeScript}\n  <link rel="stylesheet"`)
+    .replace(/<button[^>]*class="menu-toggle"/, (match) => themeButton(lang) + match), "utf8");
 }
 
 for (const filePath of [...walkHtml(path.join(out, "pt")), ...walkHtml(path.join(out, "en"))]) {
