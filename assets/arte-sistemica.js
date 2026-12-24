@@ -42,7 +42,7 @@
   // Esta cena tem memória (inicia/avanca): o que já se ligou altera o que vem depois.
   // Posições em unidades de -1 a 1.
   const sorteio = (n) => () => acaso(n++ * 1.37 + 5);
-  const naTela = (p, g) => [p[0] * g.w * .45, p[1] * g.h * .45];
+  const naTela = (p, g) => [p[0] * g.w * .465, p[1] * g.h * .465];
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function degrade(c, g, A, B, i, j) {
     const d = c.createLinearGradient(A[0], A[1], B[0], B[1]);
@@ -72,26 +72,26 @@
       for (const l of S.l) {
         l.s += dt; const vivo = suave(l.s / l.cresce) * (1 - suave((l.s - l.vida) / 3));
         alvo[l.a] += vivo * .5; alvo[l.b] += vivo;
-        for (const n of [0, 1]) { const u = (S.p[l.b][n] - S.p[l.a][n]) * .07 * vivo; F[l.a][n] += u; F[l.b][n] -= u; }
+        for (const n of [0, 1]) { const u = (S.p[l.b][n] - S.p[l.a][n]) * .03 * vivo; F[l.a][n] += u; F[l.b][n] -= u; }
         if (!l.chegou && l.s >= l.cresce) { l.chegou = true; S.e[l.b] = 1; S.fila.push({ i: l.b, em: .15 + S.r() * .5 }); }
       }
       S.l = S.l.filter((l) => l.s < l.vida + 3);
       const k = Math.exp(-1.3 * dt);
       for (let i = 0; i < N; i++) {
         S.e[i] *= Math.exp(-dt * .9); S.peso[i] += (alvo[i] - S.peso[i]) * Math.min(1, dt * 1.6);
-        if (g.mouse) { const m = [g.mouse[0] / g.w / .45, g.mouse[1] / g.h / .45], d = dist(m, S.p[i]); if (d < .4) for (const n of [0, 1]) F[i][n] += (m[n] - S.p[i][n]) * .5; }
+        if (g.mouse) { const m = [g.mouse[0] / g.w / .465, g.mouse[1] / g.h / .465], d = dist(m, S.p[i]); if (d < .4) for (const n of [0, 1]) F[i][n] += (m[n] - S.p[i][n]) * .5; }
         for (const n of [0, 1]) { S.v[i][n] = (S.v[i][n] + F[i][n] * dt) * k; S.p[i][n] += S.v[i][n] * dt; }
       }
       S.fila.forEach((f) => { f.em -= dt; });
       const prontos = S.fila.filter((f) => f.em <= 0); S.fila = S.fila.filter((f) => f.em > 0);
       for (const { i } of prontos) {
         const crescendo = S.l.filter((l) => !l.chegou).length;
-        const n = S.l.length > 104 || crescendo > 17 ? (crescendo < 4 ? 1 : 0) : crescendo < 9 ? 3 : 2;
+        const n = S.l.length > 185 || crescendo > 28 ? (crescendo < 6 ? 1 : 0) : crescendo < 14 ? 3 : 2;
         const ja = new Set(S.l.flatMap((l) => (l.a === i ? [l.b] : l.b === i ? [l.a] : [])));
-        S.p.map((p, j) => ({ j, d: dist(p, S.p[i]) })).filter((o) => o.j !== i && !ja.has(o.j) && o.d < .8)
+        S.p.map((p, j) => ({ j, d: dist(p, S.p[i]) })).filter((o) => o.j !== i && !ja.has(o.j) && o.d < 1)
           .map((o) => ({ ...o, n: o.d + (pontos[o.j].eixo === pontos[i].eixo ? .24 : 0) + S.peso[o.j] * .07 + S.r() * .2 }))
           .sort((x, y) => x.n - y.n).slice(0, n)
-          .forEach((o) => S.l.push({ a: i, b: o.j, s: -S.r() * .5, cresce: 1.1 + o.d * 1.8, vida: 9 + S.r() * 8, arco: (S.r() - .5) * .55, chegou: false }));
+          .forEach((o) => S.l.push({ a: i, b: o.j, s: -S.r() * .5, cresce: 1.1 + o.d * 1.8, vida: 11 + S.r() * 9, arco: (S.r() - .5) * .55, chegou: false }));
         S.e[i] = Math.max(S.e[i], n ? .8 : 0);
       }
       if (!S.fila.length && !S.l.some((l) => !l.chegou)) S.fila.push({ i: Math.floor(S.r() * N), em: .1 });
@@ -319,7 +319,7 @@
     let cor = paleta();
     const g = { w: 0, h: 0, m: 0, z: 1, cor, mouse: null, puxa: null, ondas: [], S: {} };
     // Cenas com memória começam já em andamento.
-    const prepara = (n) => { if (CENAS[n].inicia && !g.S[n]) { g.S[n] = CENAS[n].inicia(); for (let k = 0; k < 300; k++) CENAS[n].avanca(g.S[n], .05, { w: 1, h: 1 }); } };
+    const prepara = (n) => { if (CENAS[n].inicia && !g.S[n]) { g.S[n] = CENAS[n].inicia(); for (let k = 0; k < 700; k++) CENAS[n].avanca(g.S[n], .05, { w: 1, h: 1 }); } };
     let atual = cena, antes = cena, t = 7.4, mudou = -99, antesT = 0, quadro = 0, visivel = false, pausado = menosMovimento.matches, espera = 0;
 
     function desenha() {

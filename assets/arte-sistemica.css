@@ -19,10 +19,10 @@
 @media (min-width: 981px) {
   /* Textos e arte começam no alto, perto do cabeçalho, em qualquer altura de tela. */
   body .home-shell { padding-top: calc(var(--header-height) + 44px); }
-  body .hero-editorial { min-height: 0; align-content: start; align-items: start; grid-template-rows: min-content 1fr; }
+  body .hero-editorial { min-height: 0; align-content: start; align-items: start; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: min-content 1fr; }
   body .hero-keywords { align-self: start; }
 }
-.arte--inicial { grid-area: system; align-self: start; width: 100%; height: clamp(500px, 40vw, 580px); color: var(--ink); }
+.arte--inicial { grid-area: system; align-self: start; width: 100%; height: clamp(520px, 45vw, 660px); color: var(--ink); }
 body .keyword i { transition: box-shadow .4s; }
 body .keyword:hover i, body .keyword:focus-visible i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px currentColor; }
 
@@ -51,7 +51,7 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
   .arte--eixo { height: min(88vw, 540px); }
 }
 @media (max-width: 980px) {
-  .arte--inicial { height: min(90vw, 520px); }
+  .arte--inicial { height: min(98vw, 620px); }
 }
 @media (max-width: 760px) {
   .home-recent { margin-top: 40px; }
