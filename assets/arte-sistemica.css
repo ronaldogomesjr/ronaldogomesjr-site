@@ -38,6 +38,10 @@ body .keyword:hover i, body .keyword:focus-visible i { box-shadow: 0 0 0 4px var
 
 /* Páginas dos eixos: a arte ocupa mais espaço e o vazio sob o texto diminui. */
 .arte--eixo { width: 100%; height: clamp(430px, 38vw, 580px); color: #fbf8f0; }
+/* A tela sobra em volta da arte: a mãe entra inteira, no lugar em que estava na página inicial. */
+.arte--eixo { --sobra-x: min(var(--gutter), 60px); --sobra-y: 170px; }
+.arte--eixo canvas { inset: calc(var(--sobra-y) * -1) calc(var(--sobra-x) * -1); width: calc(100% + var(--sobra-x) * 2); height: calc(100% + var(--sobra-y) * 2); pointer-events: none; }
+.arte--eixo .arte-pausa { z-index: 1; }
 body .concept-page .concept-hero {
   grid-template-columns: minmax(320px, .74fr) minmax(0, 1.26fr) !important;
   align-items: center !important;
@@ -46,9 +50,15 @@ body .concept-page .concept-hero {
 }
 body .concept-page .concept-perspective { margin-top: 28px !important; }
 
-@media (max-width: 1120px) {
+@media (max-width: 860px), (max-width: 1120px) and (orientation: portrait) {
   body .concept-page .concept-hero { grid-template-columns: minmax(0, 1fr) !important; }
   .arte--eixo { height: min(88vw, 540px); }
+  /* Em uma coluna, a arte vem entre o título e o texto, como na página inicial. */
+  body .concept-page .concept-copy.page-hero { display: contents !important; }
+  body .concept-page .concept-hero { gap: 20px !important; }
+  body .concept-page .concept-hero > .arte--eixo { order: 1; }
+  body .concept-page .concept-copy.page-hero p { order: 2; }
+  html body .concept-page .concept-copy.page-hero h1 { margin-bottom: 0 !important; }
 }
 @media (max-width: 980px) {
   .arte--inicial { height: min(98vw, 620px); }
