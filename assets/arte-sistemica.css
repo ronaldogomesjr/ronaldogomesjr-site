@@ -16,7 +16,13 @@
 .esta-pausado .arte-pausa__seguir { display: block; }
 
 /* Página inicial */
-.arte--inicial { grid-area: system; align-self: center; width: 100%; height: clamp(520px, 44vw, 660px); color: var(--ink); }
+@media (min-width: 981px) {
+  /* Textos e arte começam no alto, perto do cabeçalho, em qualquer altura de tela. */
+  body .home-shell { padding-top: calc(var(--header-height) + 44px); }
+  body .hero-editorial { min-height: 0; align-content: start; align-items: start; grid-template-rows: min-content 1fr; }
+  body .hero-keywords { align-self: start; }
+}
+.arte--inicial { grid-area: system; align-self: start; width: 100%; height: clamp(500px, 40vw, 580px); color: var(--ink); }
 body .keyword i { transition: box-shadow .4s; }
 body .keyword:hover i, body .keyword:focus-visible i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px currentColor; }
 
