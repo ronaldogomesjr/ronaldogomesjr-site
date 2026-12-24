@@ -92,3 +92,9 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
 @media (min-width: 981px) and (max-height: 600px), (min-width: 981px) and (max-width: 1200px) and (max-height: 700px) {
   html body .intro-copy p { font-size: 1rem !important; line-height: 1.5 !important; }
 }
+
+/* Seletor, só nesta prévia */
+.opcoes-mae { position: fixed; z-index: 95; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; max-width: calc(100vw - 16px); padding: 4px; overflow-x: auto; background: var(--paper, #fff); border: 1px solid var(--section-rule); border-radius: 8px; }
+.opcoes-mae button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: var(--ink); font: 400 15px/1 var(--sans); cursor: pointer; }
+.opcoes-mae button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+@media (max-width: 480px) { .opcoes-mae button { padding: 0 8px; font-size: 14px; } }

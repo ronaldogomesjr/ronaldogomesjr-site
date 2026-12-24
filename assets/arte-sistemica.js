@@ -33,7 +33,8 @@
   const chegada = (idade, t) => { // há quanto tempo o impulso passou por quem tem essa idade
     return resto(t, PULSO) - (idade / N) ** .7 * 4.6;
   };
-  const mae = {
+  const espiral = {
+    cresce: true,
     dobra: 1,
     pos(k, t, g) {
       const idade = k + g.fracao, a = (g.nascidos - k) * GIRO + t * .035, r = ((idade + .5) / N) ** .7;
@@ -43,7 +44,7 @@
     // Quando o impulso chega a um ponto, ele se liga aos vizinhos dos outros fios.
     linhas(c, P, t, g, a) {
       for (const [salto, forte] of [[4, .8], [9, 1]]) for (let k = 0; k + salto < N; k++) {
-        const s = resto(chegada(k + g.fracao, t), PULSO), h = suave(s / .9), z = suave((s - 4.6) / 2.4), vivo = mae.presenca(k, g) * mae.presenca(k + salto, g);
+        const s = resto(chegada(k + g.fracao, t), PULSO), h = suave(s / .9), z = suave((s - 4.6) / 2.4), vivo = espiral.presenca(k, g) * espiral.presenca(k + salto, g);
         if (h - z < .01) continue;
         const A = P[k], B = P[k + salto], em = (q) => [mistura(A[0], B[0], q), mistura(A[1], B[1], q)];
         c.strokeStyle = g.cor.eixos[g.eixo[k]]; c.globalAlpha = a * vivo * forte * mistura(.85, .4, suave(s / 2.6)); c.lineWidth = mistura(1.7, .9, suave(s / 2.6)) * g.z;
@@ -51,9 +52,95 @@
       }
       c.globalAlpha = 1;
     },
-    fio: (k, t, g) => mae.presenca(k, g) * mae.presenca(k + FIOS, g),
+    fio: (k, t, g) => espiral.presenca(k, g) * espiral.presenca(k + FIOS, g),
     brilho: (k, t, g) => sino((chegada(k + g.fracao, t) - .15) / .45)
   };
+
+  /* ---------- Opções de mãe próximas da arte original ---------- */
+  // Lugares irregulares, com núcleos e vazios. Em cada fio, os pontos são vizinhos; o último é o maior.
+  const LUGARES = [[-0.9,0.15],[0.02,-0.25],[0.18,-0.39],[0.29,0.9],[0.53,-0.83],[-0.67,-0.04],[-0.07,-0.15],[0.16,-0.18],[0.19,0.55],[0.41,-0.33],[-0.46,0.12],[-0.23,-0.14],[0.39,-0.03],[-0.07,0.64],[0.56,-0.04],[-0.32,0.18],[-0.02,0.04],[0.39,0.11],[-0.21,0.66],[0.63,0.08],[-0.27,0.34],[-0.22,0.08],[0.39,0.28],[-0.35,0.56],[0.91,0.13],[-0.44,0.34],[-0.36,-0.09],[0.63,0.32],[-0.1,0.43],[0.89,-0.1],[-0.56,0.48],[-0.38,-0.3],[0.57,0.46],[-0.02,0.28],[0.9,-0.38],[-0.59,0.64],[-0.51,-0.43],[0.71,0.65],[0.16,0.33],[0.65,-0.33]];
+  const TAMANHOS = LUGARES.map((_, k) => (k >= N - FIOS ? [12.5, 10, 13.5, 11, 9.5][k - N + FIOS] : 2.4 + 4.6 * acaso(k + 50) ** 1.4));
+  const abre = (x, e) => Math.sign(x) * Math.abs(x) ** e; // quanto a nuvem se espalha pelo espaço
+  const vagar = (solto, e) => (k, t, g) => {
+    const f = acaso(k + 90) * TAU, v = .1 + acaso(k + 130) * .1, a = solto * (k >= N - FIOS ? .7 : 1);
+    return [(abre(LUGARES[k][0], e) * .93 + a * (Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3))) * g.w * .45,
+            (abre(LUGARES[k][1], e) * .93 + a * (Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5))) * g.h * .45];
+  };
+  const arqueado = (A, B, arco) => { const M = [(A[0] + B[0]) / 2 - (B[1] - A[1]) * arco, (A[1] + B[1]) / 2 + (B[0] - A[0]) * arco]; return (q) => [0, 1].map((e) => (1 - q) ** 2 * A[e] + 2 * q * (1 - q) * M[e] + q * q * B[e]); };
+  const arco = (i, j) => (acaso(i * 41 + j) - .5) * .6;
+  function ligacao(c, em, z, h) { traco(c, Array.from({ length: 13 }, (_, q) => em(mistura(z, h, q / 12)))); }
+  // Proximidade, como na original: quem se aproxima se liga; quem se afasta se solta.
+  function porPerto(c, P, t, g, a, alcance, forte) {
+    const L = alcance * g.m;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d > L) continue;
+      c.strokeStyle = (i + j) % 3 ? `rgb(${g.cor.linha})` : g.cor.eixos[g.eixo[i]]; c.globalAlpha = a * forte * suave((1 - d / L) * 1.7); c.lineWidth = ((i + j) % 5 ? .9 : 1.5) * g.z;
+      c.setLineDash((i + j) % 4 ? [] : [2, 5]); ligacao(c, arqueado(P[i], P[j], arco(i, j) + Math.sin(t * .3 + i) * .06), 0, 1);
+    }
+    c.setLineDash([]); c.globalAlpha = 1;
+  }
+  const deriva = {
+    dobra: 1, suaves: true, pos: vagar(.11, .72), fio: () => 0,
+    linhas: (c, P, t, g, a) => porPerto(c, P, t, g, a, .205, .5),
+    brilho: (k, t) => sino((resto(t * .5 + acaso(k + 300) * 9, 9) - 1) / .5) * .5
+  };
+
+  // Brotar: uma ligação chega a um ponto e dali nascem outras, até percorrer a rede.
+  const longe = (i, j) => Math.hypot(LUGARES[i][0] - LUGARES[j][0], LUGARES[i][1] - LUGARES[j][1]), RODADA = 10, brotos = new Map();
+  function broto(n) {
+    if (brotos.has(n)) return brotos.get(n);
+    const quando = Array(N).fill(Infinity), feitos = new Set(), lista = [], origem = N - 1 - resto(n * 2, FIOS); quando[origem] = 0;
+    while (feitos.size < N) {
+      let i = -1; for (let k = 0; k < N; k++) if (!feitos.has(k) && (i < 0 || quando[k] < quando[i])) i = k;
+      feitos.add(i);
+      const perto = [...LUGARES.keys()].filter((j) => j !== i && !feitos.has(j)).sort((x, y) => longe(i, x) * (1 + acaso(n * 7 + x) * .5) - longe(i, y) * (1 + acaso(n * 7 + y) * .5)).slice(0, 3);
+      perto.forEach((j, q) => {
+        const cresce = .55 + longe(i, j) * 1.7, nasce = quando[i] + .1 + q * .22, chega = nasce + cresce;
+        if (chega < quando[j]) quando[j] = chega; else if (q) return;
+        lista.push({ i, j, nasce, cresce });
+      });
+    }
+    if (brotos.size > 6) brotos.clear();
+    brotos.set(n, { quando, lista }); return brotos.get(n);
+  }
+  const brotar = {
+    dobra: 1, pos: vagar(.055, .84), fio: () => 0,
+    linhas(c, P, t, g, a) {
+      const n = Math.floor(t / RODADA);
+      for (const m of [n - 1, n]) for (const l of broto(m).lista) {
+        const s = t - m * RODADA - l.nasce, h = suave(s / l.cresce), z = suave((s - 9.5) / 2); if (s < 0 || h - z < .01) continue;
+        const em = arqueado(P[l.i], P[l.j], arco(l.i, l.j)), novo = 1 - suave((s - l.cresce) / 2.6), G = c.createLinearGradient(...P[l.i], ...P[l.j]);
+        G.addColorStop(0, g.cor.eixos[g.eixo[l.i]]); G.addColorStop(1, g.cor.eixos[g.eixo[l.j]]);
+        c.strokeStyle = G; c.globalAlpha = a * mistura(.4, .95, novo); c.lineWidth = mistura(1, 2.1, novo) * g.z; ligacao(c, em, z, h);
+        if (h < 1) { const p = em(h); c.fillStyle = g.cor.eixos[g.eixo[l.i]]; c.globalAlpha = a; c.beginPath(); c.arc(p[0], p[1], 2.8 * g.z, 0, TAU); c.fill(); }
+      }
+      c.globalAlpha = 1;
+    },
+    brilho(k, t) { const n = Math.floor(t / RODADA); return Math.max(...[n - 1, n].map((m) => { const s = t - m * RODADA - broto(m).quando[k]; return s < 0 ? 0 : Math.exp(-s * 1.1); })); }
+  };
+
+  // Correntes: a dispersão da original, com os cinco fios das filhas já visíveis.
+  const correntes = {
+    dobra: 1, pos: vagar(.065, .84), fio: () => .8,
+    linhas(c, P, t, g, a) {
+      porPerto(c, P, t, g, a, .17, .3);
+      for (let f = 0; f < FIOS; f++) {
+        const s = resto(t * .9 + f * 2.3, 11), fim = POR_FIO - 1; if (s > fim + 1) continue;
+        const fio = Array.from({ length: POR_FIO }, (_, q) => P[q * FIOS + f]), x = Math.min(s, fim - .001), q = Math.floor(x), p = noTrecho(fio, q, x - q);
+        c.fillStyle = g.cor.eixos[g.eixo[q * FIOS + f]]; c.globalAlpha = a * (1 - suave(s - fim)); c.beginPath(); c.arc(p[0], p[1], 3.6 * g.z, 0, TAU); c.fill();
+      }
+      c.globalAlpha = 1;
+    },
+    brilho: (k, t) => sino((resto(t * .9 + fioDe(k) * 2.3, 11) - casaDe(k)) / .5)
+  };
+  function noTrecho(p, i, q) {
+    const a = p[i - 1] || p[i], b = p[i], d = p[i + 1], e = p[i + 2] || d;
+    return [0, 1].map((n) => { const m = b[n] + (d[n] - a[n]) / 6, o = d[n] - (e[n] - b[n]) / 6, r = 1 - q; return r ** 3 * b[n] + 3 * r * r * q * m + 3 * r * q * q * o + q ** 3 * d[n]; });
+  }
+
+  const MAES = { deriva, brotar, correntes, atual: espiral };
+  const guardada = (() => { try { return sessionStorage.getItem('opcao-mae'); } catch { return null; } })() || 'deriva';
+  const mae = MAES[guardada] || deriva;
 
   /* ---------- Design: reorganizar ---------- */
   const PASSO = 4.6;
@@ -224,15 +311,16 @@
       }
       for (let k = 0; k < N; k++) {
         const b = mistura(A.brilho(k, t, g), B.brilho(lugar(k), t, g), K[k]), [x, y] = P[k], idade = k + g.fracao, forca = mistura(presenca(k, A), presenca(k, B), K[k]);
-        const r = tamanho(idade) * g.z * (1 + b * .3); if (forca < .01) continue;
-        c.fillStyle = c.strokeStyle = cor.eixos[resto(g.nascidos - k, 3)]; c.globalAlpha = forca; c.beginPath(); c.arc(x, y, r, 0, TAU);
+        const r = (mae.cresce ? tamanho(idade) : TAMANHOS[k]) * g.z * (1 + b * .3); if (forca < .01) continue;
+        c.fillStyle = c.strokeStyle = cor.eixos[resto(g.nascidos - k, 3)]; const veu = forca * (mae.suaves ? mistura([1, .5, .85, .4, .7][resto(k * 3, 5)], 1, atual === 'inicial' ? 0 : K[k]) : 1); c.globalAlpha = veu; c.beginPath(); c.arc(x, y, r, 0, TAU);
         if (resto(g.nascidos - k, 4) === 0) {
           // O miolo do ponto vazado esconde as linhas que passam por baixo.
           if (cor.fundo) { const f = c.fillStyle; c.fillStyle = cor.fundo; c.fill(); c.fillStyle = f; }
-          else { c.globalCompositeOperation = 'destination-out'; c.fill(); c.globalCompositeOperation = 'source-over'; }
+          else { c.globalCompositeOperation = 'destination-out'; c.fill(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = veu; }
           if (b > .02) { c.globalAlpha = forca * b * .8; c.fill(); c.globalAlpha = forca; }
           c.lineWidth = 1.6 * g.z; c.stroke();
         } else c.fill();
+        if (!mae.cresce && k >= N - FIOS) { c.globalAlpha = forca * .2; c.lineWidth = g.z; c.beginPath(); c.arc(x, y, r * 1.7, 0, TAU); c.stroke(); }
         if (b > .03) { c.globalAlpha = forca * b * .55; c.lineWidth = g.z; c.beginPath(); c.arc(x, y, r + (3 + b * 5) * g.z, 0, TAU); c.stroke(); }
       }
       c.globalAlpha = 1;
@@ -243,7 +331,7 @@
       if (parte > 0 && (parte -= dt) <= 0) { combina(); atual = cena; mudou = t; viaja = true; }
       if (viaja && t - mudou > VIAGEM + ESPERA + 1) { viaja = false; antes = atual; }
       // A mãe cresce: nascem pontos no centro, e os mais antigos se despedem na borda.
-      if (cena === 'inicial') { g.fracao += dt * .32; if (g.fracao >= 1) { g.fracao -= 1; g.nascidos += 1; } }
+      if (cena === 'inicial' && mae.cresce) { g.fracao += dt * .32; if (g.fracao >= 1) { g.fracao -= 1; g.nascidos += 1; } }
       if (g.mouse && atual === 'design') {
         const p = g.puxa || (g.puxa = [...g.mouse, 0]);
         p[0] += (g.mouse[0] - p[0]) * .08; p[1] += (g.mouse[1] - p[1]) * .08; p[2] += (1 - p[2]) * .06;
@@ -323,4 +411,18 @@
 
     if (cena === 'inicial') addEventListener('pagehide', arte.guardaMae); else arte.chega();
   });
+
+  /* ---------- Seletor, só nesta prévia ---------- */
+  const NOMES = [['original', 'Original'], ['deriva', '1. Deriva'], ['brotar', '2. Brotar'], ['correntes', '3. Correntes'], ['atual', 'No ar']];
+  const seletor = document.querySelector('.home-shell') && document.createElement('nav');
+  if (seletor) {
+    seletor.setAttribute('aria-label', 'Opções de arte mãe'); seletor.className = 'opcoes-mae';
+    seletor.innerHTML = NOMES.map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${k === guardada}">${n}</button>`).join('');
+    seletor.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sessionStorage.setItem('opcao-mae', b.dataset.k); location.reload(); } });
+    document.body.append(seletor);
+    if (guardada === 'original') {
+      const arte = document.querySelector('.arte--inicial'); arte.innerHTML = '<canvas data-network-canvas aria-hidden="true"></canvas>';
+      const s = document.createElement('script'); s.src = '/assets/network-original.js'; document.body.append(s);
+    }
+  }
 })();
