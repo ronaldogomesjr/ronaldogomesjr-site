@@ -278,11 +278,12 @@
   BALOES[3] = [-.02, .74, .27, .16, -1];
   const CONTORNO = [[-.3, .84], [.62, .8], [1, .12], [.76, -.74], [-.08, -.94], [-.86, -.66], [-1, .2], [-.86, 1.42]];
   const fala = (f, t) => { const s = vezDe(f, t); return s < 1.7 ? suave(s / .3) * (1 - suave((s - 1.1) / .6)) : 0; };
+  const RONDA = .9; // com este balanço, os balões têm a mesma velocidade média das outras artes
   const baloes = {
     fio: FECHADO, dobra: (f, q) => (q >= 6 ? .15 : 1),
     pos(k, t, g) {
       const f = fioDe(k), [x, y, w, h, lado] = BALOES[f], p = CONTORNO[casaDe(k)], e = 1 + fala(f, t) * .09;
-      return [(x + p[0] * w * lado * e) * g.w * .47 + vaga(k + f, t, 0) * g.m * .006 + Math.sin(t * .5 + f * 2) * g.m * .012, (y + p[1] * h * e) * g.h * .46 + vaga(k + f, t, 1) * g.m * .006 + Math.cos(t * .43 + f) * g.m * .012];
+      return [(x + p[0] * w * lado * e) * g.w * .47 + vaga(k + f, t, 0) * g.m * .006 + Math.sin(t * RONDA + f * 2) * g.m * .019, (y + p[1] * h * e) * g.h * .46 + vaga(k + f, t, 1) * g.m * .006 + Math.cos(t * RONDA * .86 + f) * g.m * .019];
     },
     linhas(c, P, t, g, a) {
       for (let f = 0; f < FIOS; f++) {
@@ -297,63 +298,10 @@
     brilho: (k, t) => (casaDe(k) === POR_FIO - 1 ? sino((vezDe(fioDe(k), t) - .15) / .3) : fala(fioDe(k), t) * .25)
   };
 
-  // Palavra: os cinco fios escrevem cinco letras.
-  const LETRAS = {
-    v: [[0, -1], [.15, -.67], [.3, -.33], [.45, 0], [.56, -.24], [.68, -.5], [.8, -.76], [.91, -1]],
-    o: [[.5, -1.03], [.13, -.86], [0, -.48], [.14, -.11], [.5, .03], [.87, -.14], [1, -.53], [.85, -.89]],
-    z: [[0, -1], [.42, -1], [.85, -1], [.57, -.67], [.28, -.33], [0, 0], [.45, 0], [.92, 0]],
-    e: [[.04, -.52], [.5, -.52], [.94, -.54], [.8, -.92], [.42, -1.03], [.02, -.6], [.34, .02], [.92, -.16]],
-    s: [[.8, -.86], [.42, -1.03], [.08, -.79], [.38, -.55], [.74, -.33], [.7, -.05], [.34, .04], [.02, -.16]],
-    i: [[0, -.95], [.12, -1], [.25, -.93], [.27, -.6], [.27, -.3], [.36, -.02], [.52, -.04], [.24, -1.42]],
-    c: [[.9, -.82], [.58, -1.03], [.2, -.9], [0, -.5], [.15, -.12], [.5, .03], [.78, -.04], [.95, -.2]]
-  };
-  const PALAVRA = [...(document.documentElement.lang.toLowerCase().startsWith('en') ? 'voice' : 'vozes')], LARGURA = PALAVRA.map((l) => Math.max(...LETRAS[l].map((p) => p[0])) + .3), INTEIRA = LARGURA.reduce((a, b) => a + b) - .3;
-  const palavra = {
-    fio: (q, f) => .7 * (q < (PALAVRA[f] === 'i' ? 6 : 7)), dobra: (f) => ('vz'.includes(PALAVRA[f]) ? 0 : 1),
-    pos(k, t, g) {
-      const f = fioDe(k), p = LETRAS[PALAVRA[f]][casaDe(k)], e = Math.min(g.w * .9 / INTEIRA, g.h * .5), x = LARGURA.slice(0, f).reduce((a, b) => a + b, 0) - INTEIRA / 2, b = Math.sin(t * .22 + f * 1.25) * .05 * (f % 2 ? 1 : -1), v = fala(f, t);
-      const X = (p[0] - .45) * (1 + v * .08), Y = (p[1] + .5) * (1.12 + v * .1);
-      return [(x + .45 + X * Math.cos(b) - Y * Math.sin(b)) * e + vaga(k, t, 0) * g.m * .005, (Y * Math.cos(b) + X * Math.sin(b)) * e + Math.sin(t * .55 - f * 1.1) * g.h * .07 + vaga(k, t, 1) * g.m * .005];
-    },
-    linhas(c, P, t, g, a) {
-      PALAVRA.forEach((l, f) => { // a letra dita se reescreve em cor; o "o" se fecha
-        const p = doFio(P, f), n = l === 'i' ? 5 : l === 'o' ? 7 : 6, d = 'vz'.includes(l) ? 0 : 1, s = vezDe(f, t), em = (q) => (l === 'o' ? p[resto(q, 8)] : p[limita(q, 0, 7)]);
-        if (l === 'o') { risco(c, g, a * .7, 1.35); c.beginPath(); c.moveTo(...p[7]); ligaCurva(c, p[6], p[7], p[0], p[1], 1); c.stroke(); }
-        if (s > 1.7) return; c.strokeStyle = g.cor.eixos[eixoDe(GRANDE + f)]; c.lineWidth = 3.4 * g.z; c.globalAlpha = a * (1 - suave((s - 1) / .7)); c.beginPath(); c.moveTo(...p[0]);
-        for (let q = 0; q <= n && q < s * 10; q++) ligaCurva(c, em(q - 1), em(q), em(q + 1), em(q + 2), d); c.stroke(); c.globalAlpha = 1;
-      });
-    },
-    brilho: (k, t) => sino((vezDe(fioDe(k), t) * 10 - casaDe(k)) / 1.3) * .8
-  };
-
-  // Pessoas: cinco sujeitos em roda; a fala passa de um a outro.
-  const GENTE = [[-.6, -.34, 1.12], [.16, -.62, .84], [.7, -.12, 1], [.26, .5, 1.22], [-.46, .56, .92]], LUGAR = ORDEM.reduce((l, f, n) => { l[f] = GENTE[n]; return l; }, []);
-  const cabeca = (f, t, g) => [LUGAR[f][0] * g.w * .43 + Math.sin(t * .6 + f * 2) * g.m * .013, LUGAR[f][1] * g.h * .4 - g.m * .035 + Math.cos(t * .5 + f) * g.m * .013];
-  const pessoas = {
-    fio: (q) => .7 * (q < POR_FIO - 2), dobra: () => 1,
-    pos(k, t, g) {
-      const f = fioDe(k), q = casaDe(k), c = cabeca(f, t, g), e = LUGAR[f][2] * g.m * .092; if (q === POR_FIO - 1) return c;
-      const a = Math.PI + q / 6 * Math.PI, y = Math.sin(a);
-      return [c[0] + Math.cos(a) * e * (1.12 + fala(f, t) * .08) + vaga(k, t, 0) * 1.2, c[1] + e * 2.05 + (y < 0 ? -(Math.abs(y) ** .75) : 0) * e * 1.2 + vaga(k, t, 1) * 1.2];
-    },
-    linhas(c, P, t, g, a) {
-      for (let f = 0; f < FIOS; f++) { const p = P[GRANDE + f], v = fala(f, t); risco(c, g, a * (.7 + v * .3), 1.35 + v * .7); c.beginPath(); c.arc(p[0], p[1], LUGAR[f][2] * g.m * .056 * (1 + v * .06), 0, TAU); c.stroke(); }
-      ORDEM.forEach((f, n) => {
-        const m = ORDEM[(n + 1) % FIOS], A = P[GRANDE + f], B = P[GRANDE + m], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy), M = [(A[0] + B[0]) / 2 + Math.sign(A[0] + B[0]) * Math.abs(dy) * .4, (A[1] + B[1]) / 2 - Math.abs(dx) * .3];
-        const de = LUGAR[f][2] * g.m * .075 / d, ate = 1 - LUGAR[m][2] * g.m * .075 / d, em = (q) => [0, 1].map((e) => (1 - q) ** 2 * A[e] + 2 * q * (1 - q) * M[e] + q * q * B[e]);
-        c.setLineDash([1.5, 6]); risco(c, g, a * .38, 1); traco(c, Array.from({ length: 25 }, (_, q) => em(mistura(de, ate, q / 24)))); c.setLineDash([]);
-        const s = vezDe(f, t); if (s > 1.35) return; const h = suave(s / .95), z = suave((s - .35) / 1); if (h - z < .01) return;
-        c.strokeStyle = g.cor.eixos[eixoDe(GRANDE + f)]; c.globalAlpha = a; c.lineWidth = 2.2 * g.z; // a fala ondula no caminho
-        traco(c, Array.from({ length: 41 }, (_, q) => { const u = mistura(z, h, q / 40), p = em(mistura(de, ate, u)), o = Math.sin(u * d * .16 / g.z) * 6 * g.z * Math.sin(q / 40 * Math.PI); return [p[0] - dy / d * o, p[1] + dx / d * o]; })); c.globalAlpha = 1;
-      });
-    },
-    brilho: (k, t) => (casaDe(k) === POR_FIO - 1 ? fala(fioDe(k), t) * .6 : 0)
-  };
-
-  const OPCOES = { design: { pagina, pecas, forma: forma2, atual: ondas }, 'educacao-linguistica': { baloes, pessoas, palavra, atual: conversa } };
+  const OPCOES = { design: { pagina, pecas, forma: forma2, atual: ondas } };
   const escolhida = (eixo) => { let e = null; try { e = sessionStorage.getItem('opcao-' + eixo); } catch { /* sem armazenamento */ } return OPCOES[eixo][e] ? e : Object.keys(OPCOES[eixo])[0]; };
 
-  const CENAS = { inicial: mae, design: OPCOES.design[escolhida('design')], 'tecnologia-digital': canais, 'educacao-linguistica': OPCOES['educacao-linguistica'][escolhida('educacao-linguistica')] };
+  const CENAS = { inicial: mae, design: OPCOES.design[escolhida('design')], 'tecnologia-digital': canais, 'educacao-linguistica': baloes };
 
   /* ---------- Traço comum ---------- */
   function risco(c, g, a, l) { c.strokeStyle = `rgba(${g.cor.linha},${limita(a)})`; c.lineWidth = l * g.z; }
@@ -408,7 +356,7 @@
       if (viaja) A.linhas(c, P, t, gMae(), 1 - suave(s / .9));
       B.linhas(c, Q, t, filha ? g : gMae(), viaja ? suave((s - VIAGEM * .75) / 1.1) : 1);
       for (let f = 0; f < FIOS; f++) for (let q = 0; q < POR_FIO; q++) {
-        const em = (n) => P[resto(n, POR_FIO) * FIOS + f], e = K[q * FIOS + f], F = filha ? fioDe(ordem[f]) : f, forca = mistura(A.fio(q, f), B.fio(q, F), e); if (forca < .01) continue;
+        const em = (n) => P[resto(n, POR_FIO) * FIOS + f], e = K[q * FIOS + f], F = filha ? fioDe(ordem[f]) : f, forca = mistura(A.fio(q), B.fio(q), e); if (forca < .01) continue;
         const volta = mistura(A.fio(POR_FIO - 1), B.fio(POR_FIO - 1), total) > .3, ultimo = POR_FIO - 1;
         const a = !volta && q === 0 ? em(0) : em(q - 1), z = !volta && q >= ultimo - 1 ? em(ultimo) : em(q + 2);
         risco(c, g, forca, 1.35); c.beginPath(); c.moveTo(...em(q)); ligaCurva(c, a, em(q), em(q + 1), z, mistura(A.dobra(f, q), B.dobra(F, q), total)); c.stroke();
@@ -529,8 +477,8 @@
   });
 
   /* ---------- Seletor, só nesta prévia ---------- */
-  const eixoAqui = (document.querySelector('canvas[data-arte]') || { dataset: {} }).dataset.arte, NOMES = { pagina: '1. Página', pecas: '2. Peças', forma: '3. Traço', baloes: '1. Balões', pessoas: '2. Pessoas', palavra: '3. Palavra', atual: 'Anterior' };
-  if (OPCOES[eixoAqui]) {
+  const eixoAqui = (document.querySelector('canvas[data-arte]') || { dataset: {} }).dataset.arte, NOMES = { pagina: '1. Página', pecas: '2. Peças', forma: '3. Traço', atual: 'Anterior' };
+  if (eixoAqui === 'design') {
     const nav = document.createElement('nav'); nav.className = 'opcoes-mae'; nav.setAttribute('aria-label', 'Opções de arte');
     nav.innerHTML = Object.keys(OPCOES[eixoAqui]).map((k) => `<button type="button" data-k="${k}" aria-pressed="${k === escolhida(eixoAqui)}">${NOMES[k]}</button>`).join('');
     nav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sessionStorage.setItem('opcao-' + eixoAqui, b.dataset.k); location.reload(); } }); document.body.append(nav);
