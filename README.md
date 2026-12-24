@@ -18,7 +18,10 @@ Durante o deploy, `npm run build` executa `build.js`, que:
 2. copia os arquivos necessários do projeto;
 3. lê `content/pages.json` e `content/publication-pages.json`;
 4. grava o conteúdo atual nos HTMLs publicados;
-5. marca as páginas sincronizadas para impedir uma segunda substituição visual no navegador.
+5. marca as páginas sincronizadas para impedir uma segunda substituição visual no navegador;
+6. acrescenta URL canônica, equivalência PT/EN e prévia de compartilhamento, e gera `sitemap.xml` e `robots.txt`.
+
+Ao criar uma página, inclua o par de endereços PT/EN na lista `routes` de `build.js`.
 
 Esse processo evita o flash de conteúdo antigo: a página já chega ao visitante com o texto atual.
 
@@ -27,13 +30,13 @@ Esse processo evita o flash de conteúdo antigo: a página já chega ao visitant
 ```text
 .
 ├── admin/              # interface do painel de conteúdo
-├── api/                # autenticação e callback do painel
 ├── assets/             # estilos, scripts ativos e uploads usados
 ├── content/            # conteúdo editável em JSON
 ├── en/                 # páginas-fonte em inglês
 ├── pt/                 # páginas-fonte em português
 ├── build.js            # geração e sincronização de public/
 ├── index.html          # entrada do domínio
+├── 404.html            # página não encontrada
 ├── package.json        # comando de build
 └── vercel.json         # deploy, redirects e cache
 ```

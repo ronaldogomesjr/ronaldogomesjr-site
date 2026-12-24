@@ -18,6 +18,13 @@
     return document.documentElement.lang && document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'pt';
   }
 
+  // O build grava em cada página o endereço da versão equivalente no outro idioma.
+  function equivalentURL(targetLang) {
+    const code = targetLang === 'en' ? 'en' : 'pt-BR';
+    const alternate = document.querySelector(`link[rel="alternate"][hreflang="${code}"]`);
+    return alternate ? new URL(alternate.href).pathname : '';
+  }
+
   document.addEventListener('DOMContentLoaded', async function () {
     try {
       const lang = currentLang();
@@ -40,8 +47,10 @@
           .filter((item) => item.visivel !== false)
           .sort((a, b) => Number(a.ordem || 9999) - Number(b.ordem || 9999));
         nav.innerHTML = links.map((item) => {
-          const isLang = ['EN', 'PT'].includes(String(item.label || '').toUpperCase());
-          return `<a ${isLang ? 'class="lang-link"' : ''} href="${escapeHTML(item.url || '#')}">${escapeHTML(item.label)}</a>`;
+          const label = String(item.label || '').trim().toUpperCase();
+          const isLang = ['EN', 'PT'].includes(label);
+          const url = (isLang && equivalentURL(label.toLowerCase())) || item.url || '#';
+          return `<a ${isLang ? 'class="lang-link"' : ''} href="${escapeHTML(url)}">${escapeHTML(item.label)}</a>`;
         }).join('\n');
       }
     } catch (error) {

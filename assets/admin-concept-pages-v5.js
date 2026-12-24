@@ -125,6 +125,7 @@
     if (!element) return;
     element.textContent = message;
     element.classList.toggle('concept-status-error', isError);
+    if (isError) element.scrollIntoView({ block: 'center' });
   }
 
   function createField(field, value) {
@@ -175,6 +176,7 @@
       }
       groups.get(field.group).appendChild(createField(field, currentItem[field.name]));
     });
+    document.dispatchEvent(new Event('concept-page-rendered'));
   }
 
   function findPage(documentData, pageId) {
@@ -252,6 +254,11 @@
       const index = latestPages.data.items.findIndex((item) => item && item.id === currentConfig.id);
       if (index < 0) throw new Error(`A página ${currentConfig.label} não foi encontrada em ${PAGES_PATH}.`);
 
+      // Não grava sobre textos alterados em outra aba ou aparelho.
+      if (!fieldsMatch(currentItem, latestPages.data.items[index])) {
+        throw new Error('Estes textos mudaram no GitHub depois que você os abriu, e nada foi gravado. Seu texto continua na tela: copie o que quiser manter, clique em “carregar” e refaça a alteração sobre a versão atual.');
+      }
+
       const nextItem = collectFields(latestPages.data.items[index]);
       const nextPages = {
         ...latestPages.data,
@@ -317,7 +324,7 @@
       if (source) source.textContent = 'Fonte principal: content/pages.json';
       const preview = document.getElementById('conceptEditorPreview');
       if (preview) preview.hidden = true;
-      setStatus('Clique em carregar para abrir os textos atuais desta página.');
+      loadSelectedPage();
     }
   }
 

@@ -1,3 +1,8 @@
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_400Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Lora; src: url('/assets/fonts/lora/Lora_700Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_400Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter/Inter_700Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
+
 
 :root {
   --bg: #fbfaf6;
@@ -8,8 +13,8 @@
   --teal: #245f6b;
   --sand: #c79f69;
   --paper: #f3efe6;
-  --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --serif: 'Literata', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'Lora', Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -52,7 +57,7 @@ body {
 h1, h2 {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -.045em;
 }
 
@@ -95,6 +100,7 @@ input, textarea, select {
   background: rgba(255,255,255,.72);
   color: var(--ink);
   font: inherit;
+  font-weight: 400;
 }
 
 textarea { min-height: 130px; resize: vertical; }
@@ -127,7 +133,9 @@ button.secondary {
 }
 
 button.danger {
-  background: #7f2f2f;
+  background: transparent;
+  color: #7f2f2f;
+  border: 1px solid rgba(127,47,47,.32);
 }
 
 .hint, .status {
@@ -213,3 +221,58 @@ button:disabled {
   color: var(--teal);
   font-size: .95rem;
 }
+
+[hidden] { display: none !important; }
+
+.part-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.part-button {
+  padding: 9px 15px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.part-button[aria-pressed="true"] {
+  background: rgba(36,95,107,.08);
+  border-color: rgba(36,95,107,.32);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.admin-grid.is-single { grid-template-columns: 1fr; }
+.admin-grid.is-single .list-card { display: none; }
+
+.delete-zone {
+  margin-top: 64px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.image-upload-field {
+  display: grid;
+  gap: 10px;
+}
+
+.image-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.image-upload-preview img {
+  width: 76px;
+  height: auto;
+  border-radius: 3px;
+}
+
+.small-button { width: fit-content; }

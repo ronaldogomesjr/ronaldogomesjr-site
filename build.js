@@ -11,6 +11,7 @@ const include = [
   "en",
   "pt",
   "index.html",
+  "404.html",
   "favicon.ico",
   "favicon.svg",
   "apple-touch-icon.png"
@@ -125,9 +126,20 @@ function sectionsHTML(page, lang) {
     .join("");
 }
 
+function summarize(text, limit = 160) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return clean;
+  const sentenceEnd = clean.lastIndexOf(". ", limit - 1);
+  if (sentenceEnd >= 80) return clean.slice(0, sentenceEnd + 1);
+  const cut = clean.slice(0, limit - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s,;:.–—-]+$/, "")}…`;
+}
+
 function updateMeta(html, page, lang) {
   const title = field(page, "meta_title", lang) || field(page, "title", lang);
-  const description = field(page, "meta_description", lang);
+  // Sem descrição própria no painel, usa o texto de abertura da página.
+  const description = field(page, "meta_description", lang).trim() ||
+    summarize(field(page, "intro", lang));
 
   if (title) {
     html = html.replace(
@@ -136,10 +148,10 @@ function updateMeta(html, page, lang) {
     );
   }
 
-  if (hasField(page, "meta_description", lang)) {
+  if (description) {
     html = html.replace(
       /<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?\s*>/i,
-      `<meta name="description" content="${escapeHTML(description)}" />`
+      () => `<meta name="description" content="${escapeHTML(description)}" />`
     );
   }
 
@@ -289,5 +301,98 @@ for (const config of conceptPages) {
     console.log(`Conteúdo conceitual sincronizado: ${path.relative(out, filePath)}`);
   }
 }
+
+// Buscadores e redes sociais: descrição da página inicial, URL canônica,
+// versões equivalentes em PT/EN, prévia de compartilhamento e sitemap.
+const siteURL = "https://www.ronaldogomesjr.com";
+const shareImage = `${siteURL}/assets/compartilhamento.png`;
+
+const routes = [
+  ["/pt/", "/en/"],
+  ["/pt/pesquisa/", "/en/research/"],
+  ["/pt/projetos/", "/en/projects/"],
+  ["/pt/orientacoes/", "/en/supervisions/"],
+  ["/pt/publicacoes/", "/en/publications/"],
+  ["/pt/publicacoes/artigos/", "/en/publications/journal-articles/"],
+  ["/pt/publicacoes/capitulos/", "/en/publications/book-chapters/"],
+  ["/pt/publicacoes/livros-academicos/", "/en/publications/academic-books/"],
+  ["/pt/livros-didaticos/", "/en/textbooks/"],
+  ["/pt/sobre/", "/en/about/"],
+  ["/pt/contato/", "/en/contact/"],
+  ["/pt/design/", "/en/design/"],
+  ["/pt/tecnologia-digital/", "/en/digital-technology/"],
+  ["/pt/educacao-linguistica/", "/en/language-education/"]
+];
+
+const homeData = readJSON(path.join(root, "content", "home.json"), {});
+
+function headTags(html, url, ptURL, enURL, lang) {
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "Ronaldo Gomes Jr.";
+  const description =
+    (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1] || "";
+  return `  <link rel="canonical" href="${siteURL}${url}" />
+  <link rel="alternate" hreflang="pt-BR" href="${siteURL}${ptURL}" />
+  <link rel="alternate" hreflang="en" href="${siteURL}${enURL}" />
+  <link rel="alternate" hreflang="x-default" href="${siteURL}${ptURL}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ronaldo Gomes Jr." />
+  <meta property="og:locale" content="${lang === "en" ? "en_US" : "pt_BR"}" />
+  <meta property="og:url" content="${siteURL}${url}" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:image" content="${shareImage}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+`;
+}
+
+const routedFiles = new Set();
+for (const [ptURL, enURL] of routes) {
+  for (const [lang, url, otherURL] of [["pt", ptURL, enURL], ["en", enURL, ptURL]]) {
+    const filePath = path.join(out, url, "index.html");
+    if (!fs.existsSync(filePath)) throw new Error(`Página ausente: ${url}`);
+    routedFiles.add(filePath);
+
+    let html = fs.readFileSync(filePath, "utf8");
+    if (url === `/${lang}/`) {
+      const intro = homeData[lang] && Array.isArray(homeData[lang].intro) ? homeData[lang].intro[0] : "";
+      html = updateMeta(html, { [`meta_description_${lang}`]: summarize(intro) }, lang);
+    }
+    html = html.replace(
+      /(<a class="lang-link" href=")[^"]*(")/,
+      (_, before, after) => `${before}${otherURL}${after}`
+    );
+    html = html.replace("</head>", () => `${headTags(html, url, ptURL, enURL, lang)}</head>`);
+    fs.writeFileSync(filePath, html, "utf8");
+  }
+}
+
+for (const filePath of [...walkHtml(path.join(out, "pt")), ...walkHtml(path.join(out, "en"))]) {
+  if (!routedFiles.has(filePath)) {
+    console.warn(`Aviso: ${path.relative(out, filePath)} não está em routes e ficou fora do sitemap.`);
+  }
+}
+
+const sitemapEntries = routes.flatMap(([ptURL, enURL]) => [ptURL, enURL].map((url) => `  <url>
+    <loc>${siteURL}${url}</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="${siteURL}${ptURL}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${siteURL}${enURL}" />
+  </url>`));
+
+fs.writeFileSync(
+  path.join(out, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapEntries.join("\n")}
+</urlset>
+`,
+  "utf8"
+);
+fs.writeFileSync(
+  path.join(out, "robots.txt"),
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteURL}/sitemap.xml\n`,
+  "utf8"
+);
 
 console.log(`Static site copied to /public; ${synchronized} dynamic pages synchronized.`);

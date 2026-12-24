@@ -585,7 +585,7 @@
     }
   };
 
-  let currentCollection = "identidade";
+  let currentCollection = "home";
   let currentData = null;
   let currentSha = null;
   let currentActualIndex = null;
@@ -593,17 +593,120 @@
 
   const $ = id => document.getElementById(id);
 
+  const SINGLE_MODES = ["object-singleton", "home-bilingual", "page-singleton"];
+
+  // Cada seção reúne o texto da página e a lista correspondente.
+  // As chaves são as de `collections`; #collectionSelect guarda a escolha atual.
+  const sections = [
+    ["Páginas", [
+      ["Página inicial", [["home", "textos"]]],
+      ["Pesquisa", [["page-pesquisa", "texto da página"], ["grupos-pesquisa", "grupos de pesquisa"]]],
+      ["Projetos", [["projetos", "lista de projetos"], ["page-projetos", "texto da página"]]],
+      ["Orientações", [["orientacoes", "lista de orientações"], ["page-orientacoes", "texto da página"]]],
+      ["Livros didáticos", [["livros-didaticos", "lista de coleções"], ["page-livros-didaticos", "texto da página"]]],
+      ["Sobre (texto e foto)", [["page-sobre", "texto e foto"]]],
+      ["Contato e rodapé", [["links", "links"], ["page-contato", "texto da página"]]]
+    ]],
+    ["Publicações", [
+      ["Publicações: abertura", [["page-publicacoes", "texto da página"]]],
+      ["Artigos", [["artigos", "lista de artigos"], ["page-artigos", "texto da página"]]],
+      ["Capítulos", [["capitulos", "lista de capítulos"], ["page-capitulos", "texto da página"]]],
+      ["Livros acadêmicos", [["livros-academicos", "lista de livros"], ["page-livros-academicos", "texto da página"]]]
+    ]],
+    ["Eixos", [
+      ["Design", [["page-design", "textos"]]],
+      ["Tecnologia digital", [["page-tecnologia-digital", "textos"]]],
+      ["Educação linguística", [["page-educacao-linguistica", "textos"]]]
+    ]],
+    ["Configurações", [
+      ["Cabeçalho e menus", [["identidade", "cabeçalho"], ["menu-pt", "menu em português"], ["menu-en", "menu em inglês"]]],
+      ["Avançado: todas as páginas internas", [["paginas", "estrutura"]]]
+    ]]
+  ];
+  const flatSections = sections.flatMap(([, entries]) => entries);
+
+  let hasUnsavedEdits = false;
+
+  function confirmDiscard() {
+    if (!hasUnsavedEdits) return true;
+    if (!confirm("Há alterações não publicadas. Descartar e continuar?")) return false;
+    hasUnsavedEdits = false;
+    return true;
+  }
+
+  function renderParts() {
+    const parts = flatSections[Number($("sectionSelect").value)][1];
+    const container = $("partButtons");
+    container.innerHTML = "";
+    container.hidden = parts.length < 2;
+    parts.forEach(([key, label]) => {
+      const button = document.createElement("button");
+      const isCurrent = key === $("collectionSelect").value;
+      button.type = "button";
+      button.className = "part-button";
+      button.textContent = label;
+      button.setAttribute("aria-pressed", String(isCurrent));
+      button.addEventListener("click", () => {
+        if (key !== $("collectionSelect").value && confirmDiscard()) selectCollection(key);
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function selectCollection(key) {
+    $("collectionSelect").value = key;
+    renderParts();
+    $("collectionSelect").dispatchEvent(new Event("change"));
+  }
+
+  function initializeSections() {
+    const select = $("sectionSelect");
+    sections.forEach(([group, entries]) => {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = group;
+      entries.forEach((entry) => {
+        optgroup.appendChild(new Option(entry[0], String(flatSections.indexOf(entry))));
+        entry[1].forEach(([key]) => $("collectionSelect").appendChild(new Option(key, key)));
+      });
+      select.appendChild(optgroup);
+    });
+
+    let previous = select.value;
+    select.addEventListener("change", () => {
+      if (!confirmDiscard()) {
+        select.value = previous;
+        return;
+      }
+      previous = select.value;
+      selectCollection(flatSections[Number(select.value)][1][0][0]);
+    });
+
+    // Vale também para o formulário das páginas dos eixos, criado depois.
+    document.addEventListener("input", (event) => {
+      if (event.target.closest("#editorForm, #conceptEditorForm")) hasUnsavedEdits = true;
+    });
+    document.addEventListener("concept-page-rendered", () => { hasUnsavedEdits = false; });
+    window.addEventListener("beforeunload", (event) => {
+      if (hasUnsavedEdits) event.preventDefault();
+    });
+
+    renderParts();
+  }
+
   function setStatus(message, isError = false) {
     const el = $("status");
     el.textContent = message;
     el.style.color = isError ? "#7f2f2f" : "";
+    // O aviso fica acima do formulário; em caso de erro, leva a tela até ele.
+    if (isError) el.scrollIntoView({ block: "center" });
   }
 
   function setBusy(isBusy) {
-    ["loadBtn", "addBtn", "saveBtn", "deleteBtn"].forEach(id => {
+    ["loadBtn", "addBtn", "saveBtn", "deleteBtn", "sectionSelect"].forEach(id => {
       const button = $(id);
       if (button) button.disabled = isBusy;
     });
+    document.querySelectorAll("#partButtons button").forEach(button => { button.disabled = isBusy; });
   }
 
   function getToken() {
@@ -637,10 +740,22 @@
 
     if (!response.ok) {
       const message = data && data.message ? data.message : `Erro HTTP ${response.status}`;
-      throw new Error(message);
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
     }
 
     return data;
+  }
+
+  const CONFLICT_MESSAGE = "Este conteúdo mudou no GitHub depois que você o abriu, e nada foi gravado. " +
+    "Seu texto continua na tela: copie o que quiser manter, clique em “carregar” e refaça a alteração sobre a versão atual.";
+
+  // Interrompe a publicação se o arquivo mudou desde o carregamento.
+  async function ensureUnchanged(config) {
+    setStatus("Conferindo a versão no GitHub...");
+    const latestFile = await githubRequest(apiURL(config.path));
+    if (latestFile.sha !== currentSha) throw new Error(CONFLICT_MESSAGE);
   }
 
   function decodeBase64Unicode(base64) {
@@ -1155,6 +1270,7 @@
       const fallbackLabel = config.emptyLabel ? `${config.emptyLabel} ${visibleIndex + 1}` : "(sem título)";
       btn.innerHTML = `<span class="item-title">${escapeHTML(getItemLabel(config, item) || fallbackLabel)}</span><span class="item-meta">${escapeHTML(config.meta ? config.meta(item) : "")}</span>`;
       btn.addEventListener("click", () => {
+        if (!confirmDiscard()) return;
         currentActualIndex = actualIndex;
         renderList();
         renderEditor();
@@ -1201,6 +1317,45 @@
     });
   }
 
+  function canvasToBlob(canvas, type, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+  }
+
+  // Reduz a imagem ao tamanho necessário no site antes do envio.
+  async function resizeImage(file, maxWidth) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      try {
+        await image.decode();
+      } catch (_) {
+        throw new Error("Não foi possível ler a imagem selecionada.");
+      }
+
+      const scale = Math.min(1, maxWidth / image.naturalWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      const context = canvas.getContext("2d");
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      let blob = await canvasToBlob(canvas, "image/webp", 0.86);
+      if (!blob || blob.type !== "image/webp") {
+        // Navegadores que não geram WebP: usa JPEG, com fundo branco.
+        context.globalCompositeOperation = "destination-over";
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        blob = await canvasToBlob(canvas, "image/jpeg", 0.88);
+      }
+      if (!blob) throw new Error("Não foi possível preparar a imagem selecionada.");
+      return scale === 1 && blob.size >= file.size ? file : blob;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   async function uploadImageToGitHub(file, folder = "livros-academicos") {
     if (!file) return "";
 
@@ -1208,16 +1363,18 @@
       throw new Error("Selecione um arquivo de imagem.");
     }
 
-    const maxSize = 5 * 1024 * 1024;
+    const maxSize = 20 * 1024 * 1024;
     if (file.size > maxSize) {
-      throw new Error("A imagem deve ter no máximo 5 MB.");
+      throw new Error("A imagem deve ter no máximo 20 MB.");
     }
 
-    const extension = (file.name.split(".").pop() || "jpg").toLowerCase();
+    setStatus("Preparando a imagem...");
+    const image = await resizeImage(file, folder === "sobre" ? 800 : 420);
+    const extension = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" }[image.type] || "jpg";
     const baseName = safeFileName(file.name.replace(/\.[^.]+$/, "")) || "capa";
     const fileName = `${Date.now()}-${baseName}.${extension}`;
     const repoPath = `assets/uploads/${folder}/${fileName}`;
-    const content = await fileToBase64(file);
+    const content = await fileToBase64(image);
 
     setStatus(folder === "sobre" ? "Enviando a foto para o GitHub..." : "Enviando a capa para o GitHub...");
 
@@ -1245,6 +1402,12 @@
     const config = collections[currentCollection];
     const item = getCurrentItem();
     form.innerHTML = "";
+    hasUnsavedEdits = false;
+
+    const isSingle = SINGLE_MODES.includes(config.mode);
+    document.querySelector(".admin-grid").classList.toggle("is-single", isSingle);
+    $("addBtn").hidden = isSingle;
+    $("deleteZone").hidden = isSingle || !item;
 
     if (!item) {
       form.innerHTML = "<p class='hint'>Selecione ou crie um item.</p>";
@@ -1532,7 +1695,8 @@
     const localItems = getAllItems(config);
     if (currentActualIndex === null || !localItems[currentActualIndex]) return;
     const group = normalizeResearchGroup({}, localItems[currentActualIndex]);
-    if (!confirm("Tem certeza que deseja excluir este grupo de pesquisa?")) return;
+    if (!confirm(`Excluir o grupo “${group.nome_pt || group.nome_en || "sem nome"}”?`)) return;
+    await ensureUnchanged(config);
 
     setStatus("Lendo a versão mais recente dos grupos no GitHub...");
     const latestFile = await githubRequest(apiURL(config.path));
@@ -1543,7 +1707,7 @@
     remoteItems.splice(remoteIndex, 1);
 
     const nextData = { ...latestData, items: remoteItems };
-    await githubRequest(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${config.path}`, {
+    const result = await githubRequest(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${config.path}`, {
       method: "PUT",
       body: JSON.stringify({
         message: `Remove grupo de pesquisa: ${group.nome_pt || group.nome_en}`,
@@ -1554,6 +1718,7 @@
     });
 
     currentData = nextData;
+    currentSha = result.content.sha;
     currentActualIndex = null;
     renderList();
     renderEditor();
@@ -1563,6 +1728,7 @@
   async function saveCurrent() {
     const config = collections[currentCollection];
     if (!currentData) await loadCollection();
+    await ensureUnchanged(config);
 
     if (currentCollection === "grupos-pesquisa") {
       await saveResearchGroupDirectly();
@@ -1728,19 +1894,11 @@
 
   async function saveFile(message, preferLabel = "") {
     const config = collections[currentCollection];
-    setStatus("Conferindo versão mais recente no GitHub...");
-
-    try {
-      const latestFile = await githubRequest(apiURL(config.path));
-      if (latestFile && latestFile.sha) currentSha = latestFile.sha;
-    } catch (error) {
-      throw new Error("Não foi possível conferir a versão mais recente do arquivo: " + error.message);
-    }
-
     setStatus("Publicando alteração no GitHub...");
     const content = JSON.stringify(currentData, null, 2) + "\n";
 
     try {
+      // O sha é o do carregamento: se o arquivo mudou, o GitHub recusa a gravação.
       const result = await githubRequest(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${config.path}`, {
         method: "PUT",
         body: JSON.stringify({
@@ -1750,19 +1908,16 @@
           branch: BRANCH
         })
       });
-
       if (result && result.content && result.content.sha) currentSha = result.content.sha;
-      await loadCollection(preferLabel);
-      setStatus("Alteração publicada. A Vercel deve atualizar o site em instantes.");
     } catch (error) {
-      const msg = String(error.message || "");
-      if (msg.includes("does not match") || msg.toLowerCase().includes("sha")) {
-        setStatus("O arquivo mudou enquanto você editava. Recarreguei a categoria; tente publicar novamente.", true);
-        await loadCollection(preferLabel);
-        return;
+      if (error.status === 409 || String(error.message || "").includes("does not match")) {
+        throw new Error(CONFLICT_MESSAGE);
       }
       throw error;
     }
+
+    await loadCollection(preferLabel);
+    setStatus("Alteração publicada. A Vercel deve atualizar o site em instantes.");
   }
 
   async function addItem() {
@@ -1805,11 +1960,15 @@
     }
     const items = getAllItems(config);
     if (currentActualIndex === null || !items[currentActualIndex]) return;
-    if (!confirm("Tem certeza que deseja excluir este item?")) return;
+    const label = getItemLabel(config, items[currentActualIndex]) || "sem título";
+    if (!confirm(`Excluir “${label}”?`)) return;
+    await ensureUnchanged(config);
     items.splice(currentActualIndex, 1);
     currentActualIndex = null;
     await saveFile(`Remove item de ${currentCollection}`);
   }
+
+  initializeSections();
 
   $("saveTokenBtn").addEventListener("click", async event => {
     event.preventDefault();
@@ -1851,6 +2010,7 @@
   });
 
   $("loadBtn").addEventListener("click", async () => {
+    if (!confirmDiscard()) return;
     try { setBusy(true); await loadCollection(); } catch (err) { setStatus(err.message, true); } finally { setBusy(false); }
   });
 
