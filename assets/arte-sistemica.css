@@ -93,12 +93,6 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
   html body .intro-copy p { font-size: 1rem !important; line-height: 1.5 !important; }
 }
 
-/* Seletor, só nesta prévia */
-.opcoes-mae { position: fixed; z-index: 95; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 2px; width: max-content; max-width: calc(100vw - 16px); padding: 4px; overflow-x: auto; background: #faf9f6; border-radius: 8px; }
-.opcoes-mae button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: #1c2825; font: 400 15px/1 var(--sans); cursor: pointer; }
-@media (max-width: 480px) { .opcoes-mae button { padding: 0 9px; font-size: 14px; } }
-.opcoes-mae button[aria-pressed=true] { background: #1c2825; color: #faf9f6; }
-
 /* Ao chegar da página inicial, a mãe começa onde estava; o texto que ficaria sob ela aparece quando os pontos saem dele.
    Se o desenho não puder rodar, a animação mostra o texto mesmo assim. */
 .mae-chega .concept-page :is(.concept-copy h1, .concept-copy p, .concept-perspective) { opacity: 0; animation: texto-aparece .4s 4.5s forwards; }
