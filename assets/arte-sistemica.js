@@ -27,12 +27,18 @@
   const fioDe = (k) => k % FIOS, casaDe = (k) => Math.floor(k / FIOS), GRANDE = N - FIOS;
   const eixoDe = (k) => resto(1 - k, 3), vazado = (k) => k % 4 === 0, veu = (k) => [1, .5, .85, .4, .7][k * 3 % 5];
 
+  /*
+    Velocidades: na mãe, no design e na educação linguística, os pontos andam em média 10 px por segundo;
+    na tecnologia digital e na educação linguística, os sinais andam a cerca de 120 px por segundo.
+    Ao mexer em uma cena, vale medir de novo para manter o mesmo ritmo em todas.
+  */
+
   /* ---------- Mãe: à deriva ---------- */
   // Lugares irregulares, com núcleos e vazios. Em cada fio, os pontos são vizinhos; o último é o maior.
   const LUGARES = [[-0.9,0.15],[0.02,-0.25],[0.18,-0.39],[0.29,0.9],[0.53,-0.83],[-0.67,-0.04],[-0.07,-0.15],[0.16,-0.18],[0.19,0.55],[0.41,-0.33],[-0.46,0.12],[-0.23,-0.14],[0.39,-0.03],[-0.07,0.64],[0.56,-0.04],[-0.32,0.18],[-0.02,0.04],[0.39,0.11],[-0.21,0.66],[0.63,0.08],[-0.27,0.34],[-0.22,0.08],[0.39,0.28],[-0.35,0.56],[0.91,0.13],[-0.44,0.34],[-0.36,-0.09],[0.63,0.32],[-0.1,0.43],[0.89,-0.1],[-0.56,0.48],[-0.38,-0.3],[0.57,0.46],[-0.02,0.28],[0.9,-0.38],[-0.59,0.64],[-0.51,-0.43],[0.71,0.65],[0.16,0.33],[0.65,-0.33]];
   const TAMANHOS = LUGARES.map((_, k) => (k >= GRANDE ? [12.5, 10, 13.5, 11, 9.5][k - GRANDE] : 2.4 + 4.6 * acaso(k + 50) ** 1.4));
   const abre = (x) => Math.sign(x) * Math.abs(x) ** .72 * .93; // espalha a nuvem pelo espaço
-  const vaga = (k, t, n) => { const f = acaso(k + 90) * TAU, v = .1 + acaso(k + 130) * .1; return n ? Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5) : Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3); };
+  const vaga = (k, t, n) => { const f = acaso(k + 90) * TAU, v = .21 + acaso(k + 130) * .21; return n ? Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5) : Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3); };
   const arqueado = (A, B, arco) => { const M = [(A[0] + B[0]) / 2 - (B[1] - A[1]) * arco, (A[1] + B[1]) / 2 + (B[0] - A[0]) * arco]; return (q) => [0, 1].map((e) => (1 - q) ** 2 * A[e] + 2 * q * (1 - q) * M[e] + q * q * B[e]); };
   const arco = (i, j) => (acaso(i * 41 + j) - .5) * .6;
   function ligacao(c, em, z, h) { traco(c, Array.from({ length: 13 }, (_, q) => em(mistura(z, h, q / 12)))); }
@@ -49,15 +55,15 @@
       for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
         const d = Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); if (d > L) continue;
         c.strokeStyle = (i + j) % 3 ? `rgb(${g.cor.linha})` : g.cor.eixos[eixoDe(i)]; c.globalAlpha = a * .5 * suave((1 - d / L) * 1.7); c.lineWidth = ((i + j) % 5 ? .9 : 1.5) * g.z;
-        c.setLineDash((i + j) % 4 ? [] : [2, 5]); ligacao(c, arqueado(P[i], P[j], arco(i, j) + Math.sin(t * .3 + i) * .06), 0, 1);
+        c.setLineDash((i + j) % 4 ? [] : [2, 5]); ligacao(c, arqueado(P[i], P[j], arco(i, j) + Math.sin(t * .45 + i) * .06), 0, 1);
       }
       c.setLineDash([]); c.globalAlpha = 1;
     },
-    brilho: (k, t) => sino((resto(t * .5 + acaso(k + 300) * 9, 9) - 1) / .5) * .5
+    brilho: (k, t) => sino((resto(t * .75 + acaso(k + 300) * 9, 9) - 1) / .5) * .5
   };
 
   /* ---------- Design: reorganizar ---------- */
-  const PASSO = 4.6;
+  const PASSO = 4.2;
   const mudanca = (e) => {
     const ang = acaso(e + 400) * TAU, f = .12 + acaso(e + 500) * .04;
     return { casa: 1 + Math.floor(acaso(e + 200) * 6), fio: Math.floor(acaso(e + 300) * 5), x: Math.cos(ang) * f, y: Math.sin(ang) * f };
@@ -70,8 +76,8 @@
       // Cada fio tem comprimento, distância e ritmo próprios.
       const [de, ate, v, onda] = FIOS_DA_ONDA[fioDe(k)], q = casaDe(k), solto = q % (POR_FIO - 1) ? (acaso(k + 610) - .5) * .7 : 0;
       const u = mistura(de, ate, (q + solto) / (POR_FIO - 1));
-      let x = u * g.w * .42 + Math.sin(v * 2.1 + t * .13) * g.w * .025;
-      let y = v * g.h * .29 + Math.sin(u * (2.5 + onda * .5) + v * .9 + onda + t * .2) * g.h * (.07 + onda * .03) - u * g.h * .06 + vaga(k, t, 1) * g.h * .008;
+      let x = u * g.w * .42 + Math.sin(v * 2.1 + t * .15) * g.w * .025;
+      let y = v * g.h * .29 + Math.sin(u * (2.5 + onda * .5) + v * .9 + onda + t * .21) * g.h * (.07 + onda * .03) - u * g.h * .06 + vaga(k, t, 1) * g.h * .008;
       const n = Math.floor(t / PASSO);
       for (let e = n; e > n - 3; e--) {
         const o = mudanca(e), d = Math.hypot(casaDe(k) - o.casa, fioDe(k) - o.fio), s = t - e * PASSO - d * .32; // chega depois a quem está mais longe
@@ -126,7 +132,7 @@
     const A = ROTAS[fioDe(i)][casaDe(i)], B = ROTAS[fioDe(j)][casaDe(j)];
     if (fioDe(i) !== fioDe(j) && Math.hypot(A[0] - B[0], A[1] - B[1]) < 1.55) PONTES.push([i, j]);
   }
-  const corrida = (f, t) => resto(t * .85 + f * 4.1, POR_FIO + 2.5); // onde está o sinal de cada fio
+  const corrida = (f, t) => resto(t * 1.45 + f * 4.1, POR_FIO + 2.5); // onde está o sinal de cada fio
   const canais = {
     fio: .62,
     dobra: 0,
@@ -136,7 +142,7 @@
     },
     linhas(c, P, t, g, a) {
       PONTES.forEach(([i, j], n) => {
-        const A = P[i], B = P[j], h = suave(Math.sin(t * .45 + n * 1.9) * 1.6 + .5); if (h < .01) return;
+        const A = P[i], B = P[j], h = suave(Math.sin(t * .65 + n * 1.9) * 1.6 + .5); if (h < .01) return;
         c.setLineDash([1.5, 5]); risco(c, g, a * .7, 1.2); traco(c, [A, [mistura(A[0], B[0], h), mistura(A[1], B[1], h)]]); c.setLineDash([]);
       });
       for (let f = 0; f < FIOS; f++) for (const volta of [0, 5.2]) {
@@ -154,10 +160,10 @@
 
   /* ---------- Educação linguística: conversar ---------- */
   const VOZES = [[-.56, -.4], [.36, -.68], [.74, .1], [.12, .56], [-.66, .64]], PORTE = [1.28, .82, 1.02, .92, .68], ORDEM = [0, 3, 1, 4, 2];
-  const lugarDaVoz = (f, t, g) => [VOZES[f][0] * (g.w * .5 - g.m * .06) + Math.sin(t * .17 + f * 2) * g.m * .012,
-                                    VOZES[f][1] * (g.h * .5 - g.m * .06) + Math.cos(t * .15 + f) * g.m * .012];
+  const lugarDaVoz = (f, t, g) => [VOZES[f][0] * (g.w * .5 - g.m * .06) + Math.sin(t * .3 + f * 2) * g.m * .012,
+                                    VOZES[f][1] * (g.h * .5 - g.m * .06) + Math.cos(t * .27 + f) * g.m * .012];
   // A fala viaja de uma voz a outra; a resposta começa quando ela chega.
-  const FALA = 3.4, vezDe = (f, t) => resto(t / FALA - ORDEM.indexOf(f), FIOS); // 0 a 1: falando; 4 a 5: ouvindo
+  const FALA = 3.2, vezDe = (f, t) => resto(t / FALA - ORDEM.indexOf(f), FIOS); // 0 a 1: falando; 4 a 5: ouvindo
   const conversa = {
     fio: .62,
     dobra: 1,
@@ -165,7 +171,7 @@
       const f = fioDe(k), q = casaDe(k), c = lugarDaVoz(f, t, g); if (q === POR_FIO - 1) return c;
       // Da ponta ao centro, o fio se enrola em torno da voz e se abre quando ela fala.
       const s = vezDe(f, t), abre = s < 1.6 ? suave(s / .35) * (1 - suave((s - .7) / .9)) : 0;
-      const r = (.055 + (POR_FIO - 2 - q) * .0215) * PORTE[f] * (1 + abre * .2 + (acaso(k + 810) - .5) * .34) * g.m, a = f * 1.3 + (POR_FIO - 2 - q) * (.8 + PORTE[f] * .16) + (acaso(k + 850) - .5) * .5 + t * (f % 2 ? .07 : -.07);
+      const r = (.055 + (POR_FIO - 2 - q) * .0215) * PORTE[f] * (1 + abre * .2 + (acaso(k + 810) - .5) * .34) * g.m, a = f * 1.3 + (POR_FIO - 2 - q) * (.8 + PORTE[f] * .16) + (acaso(k + 850) - .5) * .5 + t * (f % 2 ? .14 : -.14);
       return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r];
     },
     linhas(c, P, t, g, a) {
@@ -198,7 +204,7 @@
   function curva(c, p) { c.beginPath(); c.moveTo(...p[0]); for (let i = 0; i < p.length - 1; i++) trecho(c, p, i, 1); c.stroke(); }
 
   const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
-  const VIAGEM = 2.4, ESPERA = .9; // quanto dura o caminho de cada ponto, e a diferença entre o primeiro e o último
+  const VIAGEM = 2.1, ESPERA = .8; // quanto dura o caminho de cada ponto, e a diferença entre o primeiro e o último
 
   function Sistema(tela, { cena = 'inicial', tom = 'escuro' } = {}) {
     const c = tela.getContext('2d'), espaco = tela.parentElement, paleta = () => (tom !== 'claro' ? ESCURO : document.documentElement.dataset.tema === 'escuro' ? NOTURNO : CLARO);
