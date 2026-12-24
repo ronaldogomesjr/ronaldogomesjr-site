@@ -275,7 +275,10 @@
     function recebe() {
       if (!mala || !g.w) return;
       const r = tela.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      desvio = mala.pontos.map((p, k) => { const m = mae.pos(k, t, g); return [p[0] - x - m[0], p[1] - y - m[1]]; }); mala = null;
+      // Só vale quando ela cabe ao lado do texto. Em uma coluna, a mãe já entra no espaço da arte, sem cobrir o texto.
+      const cabe = r.width < innerWidth * .7 && mala.pontos.every((p) => p[0] > r.left - 12 && p[1] < r.bottom + 8);
+      if (cabe) desvio = mala.pontos.map((p, k) => { const m = mae.pos(k, t, g); return [p[0] - x - m[0], p[1] - y - m[1]]; });
+      mala = null;
     }
 
     const api = {
