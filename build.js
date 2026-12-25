@@ -393,7 +393,8 @@ function projectCount(name) {
   for (const current of projectFilters) {
     const links = projectFilters.map((filter) => {
       const mark = filter === current ? ' aria-current="page"' : "";
-      return `<li><a href="${projectBase[index]}${filter.path[index]}"${mark}>${filter.label[index]} <span>${projectCount(filter.field)}</span></a></li>`;
+      const tone = filter.field ? ` class="categoria categoria--${filter.path[0].slice(0, -1)}"` : "";
+      return `<li><a${tone} href="${projectBase[index]}${filter.path[index]}"${mark}>${filter.label[index]} <span>${projectCount(filter.field)}</span></a></li>`;
     }).join("");
     const bar = `<nav class="publication-filter" aria-label="${lang === "en" ? "Filter by category" : "Filtrar por categoria"}"><ul>${links}</ul></nav>\n  `;
     let html = source.replace(/<section class="section-list cms-list" data-cms="projetos"/, (match) =>
@@ -543,7 +544,7 @@ const visibleProjectItems = (projectsData.items || [])
 
 function pageArt(cena, forma, { codigo = "", dados = "" } = {}) {
   return `<div class="arte-pagina arte-pagina--${forma} arte-pagina--${cena}" aria-hidden="true"><canvas data-pagina="${cena}" data-codigo="${codigo}" data-dados="${escapeHTML(dados)}"></canvas></div>`
-    .replace(cena === "contato" || cena === "404" ? ' aria-hidden="true"' : "", "");
+    .replace(cena === "404" ? ' aria-hidden="true"' : "", "");
 }
 
 function addPageArt(url, art, place) {
@@ -568,12 +569,12 @@ const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main
   }), afterHero);
   for (const filter of projectFilters) addPageArt(projectBase[i] + filter.path[i], (title) => pageArt("projetos", "faixa", {
     codigo: semPreencher(title),
-    dados: JSON.stringify({ ativo: filter.field || "", itens: visibleProjectItems.map((item) => ({ ano: Number(item.ano_inicio) || new Date().getFullYear(), tipos: projectFilters.map((f) => f.field).filter((f) => f && item[f] === true) })) })
+    dados: JSON.stringify({ ativo: filter.field || "", itens: visibleProjectItems.map((item) => ({ tipos: projectFilters.map((f) => f.field).filter((f) => f && item[f] === true) })) })
   }), afterHero);
   for (const filter of publicationFilters) addPageArt(filter.url[i], (title) => pageArt("publicacoes", "regua", { codigo: semPreencher(title) }), beforeList);
   addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
   addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("sobre", "chave"), (html, art) => html.replace(/(<h2>(?:Concepção visual|Visual concept)<\/h2>\s*<div>\s*<p>[\s\S]*?<\/p>)/, (match) => `${match}\n        ${art}`));
-  addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "cena", { codigo: semPreencher(["contato", "e-mail"][i]) }), afterMain);
+  addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "faixa"), afterHero);
 });
 addPageArt("404.html", () => pageArt("404", "cena", { codigo: semPreencher("404") }), afterMain);
 
