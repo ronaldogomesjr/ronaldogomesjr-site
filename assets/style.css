@@ -2761,3 +2761,21 @@ html body .main-nav a[aria-current]::after { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) {
   html body .section-row a.title-link, body .cover-link img, .publication-filter a { transition: none; }
 }
+
+/* Página inicial: seta que mostra que os eixos são links (só visual, sem leitura em voz alta). */
+body .keyword::after {
+  content: "→"; content: "→" / "";
+  align-self: center; flex: none; margin-left: -.1em;
+  font: 400 .5em/1 var(--sans); color: var(--muted); transition: transform .3s ease, color .3s ease;
+}
+body .keyword:hover::after, body .keyword:focus-visible::after { transform: translateX(4px); color: currentColor; }
+@media (prefers-reduced-motion: reduce) { body .keyword::after { transition: none; } }
+
+/* Página inicial: caminho dos trabalhos recentes para a lista completa. */
+.home-recent-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; margin-bottom: 20px; }
+.home-recent-heading h2 { margin: 0; }
+.home-recent .home-recent-heading a {
+  padding-block: 4px; font-size: var(--label-size); font-weight: 700; line-height: 1.6; letter-spacing: .015em; color: var(--teal);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.home-recent .home-recent-heading a:hover, .home-recent .home-recent-heading a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
