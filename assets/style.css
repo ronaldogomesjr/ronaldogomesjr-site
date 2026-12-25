@@ -2554,11 +2554,44 @@ body .site-header, body .site-footer {
   padding-inline: max(var(--gutter), calc((100% - var(--content-width)) / 2 + var(--gutter)));
 }
 
-/* Transição leve entre páginas, só para quem não prefere menos movimento. */
+/* Transição leve entre páginas, só para quem não prefere menos movimento.
+   O cabeçalho fica parado e o conteúdo troca. O tipo "pagina" separa essa troca
+   da mudança de tema, que usa o mesmo recurso em assets/site.js. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+  @view-transition { navigation: auto; types: pagina; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .25s; }
+
+  body .site-header { view-transition-name: cabecalho; }
+  .publication-filter { view-transition-name: filtro-publicacoes; }
+  body:has([data-cms="projetos"]) .publication-filter { view-transition-name: filtro-projetos; }
+  /* Entre as listas, o filtro fica parado. Se só uma das páginas o mostra, ele acompanha o conteúdo
+     (assets/site.js o tira da conta quando está fora da tela). */
+  ::view-transition-group(filtro-publicacoes), ::view-transition-group(filtro-projetos) { animation-name: none; }
+  ::view-transition-old(filtro-publicacoes):only-child, ::view-transition-old(filtro-projetos):only-child { animation: pagina-sai .12s ease-out both; }
+  ::view-transition-new(filtro-publicacoes):only-child, ::view-transition-new(filtro-projetos):only-child { animation: pagina-entra .2s .1s ease-out both; }
+
+  /* A marca da página atual desliza de um item do menu para o outro. */
+  html body .main-nav a[aria-current]::after { view-transition-name: marca-menu; }
+  ::view-transition-old(marca-menu), ::view-transition-new(marca-menu) { width: 100%; height: 100%; }
+
+  /* No celular, o menu aberto some antes de o novo título surgir. */
+  @media (max-width: 1200px) {
+    html:active-view-transition-type(pagina) {
+      &::view-transition-old(cabecalho) { animation: pagina-sai .12s ease-out both; mix-blend-mode: normal; }
+      &::view-transition-new(cabecalho) { animation: none; mix-blend-mode: normal; }
+    }
+  }
+
+  /* Nas páginas dos eixos, fica a passagem simples: quem conduz a chegada são os pontos da arte. */
+  html:active-view-transition-type(pagina):not(:has(.concept-page)) {
+    &::view-transition { background: var(--bg); }
+    &::view-transition-old(root), &::view-transition-new(root) { mix-blend-mode: normal; }
+    &::view-transition-old(root) { animation: pagina-sai .12s ease-out both; }
+    &::view-transition-new(root) { animation: pagina-entra .2s .1s ease-out both; }
+  }
 }
+@keyframes pagina-sai { to { opacity: 0; } }
+@keyframes pagina-entra { from { opacity: 0; transform: translateY(6px); } }
 
 /* A marca liga os três pontos. */
 body .brand-dots { position: relative; }

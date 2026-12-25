@@ -35,3 +35,17 @@ document.addEventListener('DOMContentLoaded', function () {
   // Outra aba aberta do site acompanha a mudança.
   window.addEventListener('storage', (event) => { if (event.key === 'tema') apply(event.newValue === 'escuro'); });
 });
+
+// Transição entre páginas: o filtro só fica parado quando está visível na tela.
+(function () {
+  const adjust = function () {
+    const filter = document.querySelector('.publication-filter');
+    const header = document.querySelector('.site-header');
+    if (!filter || !header) return;
+    const box = filter.getBoundingClientRect();
+    const inView = box.top >= header.getBoundingClientRect().bottom && box.bottom <= innerHeight;
+    filter.style.viewTransitionName = inView ? '' : 'none';
+  };
+  addEventListener('pageswap', adjust);
+  addEventListener('pagereveal', adjust);
+})();

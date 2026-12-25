@@ -517,6 +517,9 @@ function publicationCount(type) {
 // Versões clara e escura: o tema guardado entra antes da primeira pintura da página
 // e o botão fica no cabeçalho. O clique é tratado em assets/site.js.
 const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro";if(sessionStorage.getItem("arte-mae"))document.documentElement.classList.add("mae-chega")}catch(e){}</script>';
+// A transição entre páginas também é declarada aqui: só na folha de estilo, o navegador
+// às vezes decide abrir a página sem ela. Os efeitos ficam em assets/style.css.
+const transitionStyle = "<style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto;types:pagina}}</style>";
 const fontPreload = ["andada-pro", "rosario"]
   .map((name) => `<link rel="preload" href="/assets/fonts/${name}/${name}-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />\n  `)
   .join("");
@@ -532,7 +535,7 @@ for (const filePath of [notFound, ...walkHtml(path.join(out, "pt")), ...walkHtml
   const html = fs.readFileSync(filePath, "utf8");
   const lang = /<html[^>]+lang="en/i.test(html) ? "en" : "pt";
   fs.writeFileSync(filePath, html
-    .replace(/<link rel="stylesheet"/, () => `${themeScript}\n  ${fontPreload}<link rel="stylesheet"`)
+    .replace(/<link rel="stylesheet"/, () => `${themeScript}\n  ${transitionStyle}\n  ${fontPreload}<link rel="stylesheet"`)
     .replace(/<button[^>]*class="menu-toggle"/, (match) => themeButton(lang) + match), "utf8");
 }
 
