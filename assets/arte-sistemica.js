@@ -248,7 +248,7 @@
   function Sistema(tela, { cena = 'inicial', tom = 'escuro' } = {}) {
     const c = tela.getContext('2d'), espaco = tela.parentElement, paleta = () => (tom !== 'claro' ? ESCURO : document.documentElement.dataset.tema === 'escuro' ? NOTURNO : CLARO);
     const g = { w: 0, h: 0, m: 0, z: 1, d: 1, cor: paleta() };
-    let atual = cena, antes = cena, t = 7.4, mudou = -99, antesT = 0, quadro = 0, visivel = false, pausado = menosMovimento.matches, parte = -1, viaja = false, ultimos = null, desvio = null, mala = null, textos = [], razao = 0;
+    let atual = cena, antes = cena, t = 7.4, mudou = -99, antesT = 0, quadro = 0, visivel = false, pausado = menosMovimento.matches, parte = -1, viaja = false, ultimos = null, desvio = null, mala = null, textos = [], razao = 0, foco = -1; const realce = [0, 0, 0]; // na página inicial, quanto cada eixo está em destaque
     let ordem = cena === 'inicial' ? Array.from({ length: N }, (_, k) => k) : porTipo(CENAS[cena]); // o lugar de cada ponto no desenho da filha
 
     // A mãe que chega da página inicial mantém o tamanho e o lugar que tinha lá.
@@ -273,15 +273,17 @@
       evitaPalavras(B, custo);
     }
 
+    // Com um eixo em destaque, os pontos das outras cores ficam mais claros, e os dele crescem um pouco. O ritmo não muda.
+    const destaque = () => Math.max(...realce), apagado = (k) => 1 - .58 * Math.max(0, destaque() - realce[eixoDe(k)]);
     // Um ponto que se abre em caractere; u vai de 0, só o ponto, a 1, só o caractere. As linhas param antes dele.
     function letra(k, x, y, u, b) {
-      const glifo = GLIFOS[k], corpo = Math.max(CORPO * g.z, CORPO_MINIMO), r = TAMANHOS[k] * g.z * (1 + b * .35), R = r * suave(1 - u * 1.4), nasce = suave((u - .2) / .8);
+      const glifo = GLIFOS[k], corpo = Math.max(CORPO * g.z, CORPO_MINIMO), r = TAMANHOS[k] * g.z * (1 + b * .35), claro = apagado(k), R = r * suave(1 - u * 1.4), nasce = suave((u - .2) / .8);
       c.globalAlpha = 1; c.beginPath(); c.arc(x, y, mistura(r, glifo.meia * corpo + 1.5 * g.z, u), 0, TAU);
       if (g.cor.fundo) c.fillStyle = g.cor.fundo; else c.globalCompositeOperation = 'destination-out';
       c.fill(); c.globalCompositeOperation = 'source-over';
       c.fillStyle = c.strokeStyle = g.cor.eixos[eixoDe(k)]; c.lineWidth = 1.8 * g.z;
-      if (R > .4) { c.beginPath(); c.arc(x, y, R, 0, TAU); if (TIPOS[k] === ALGARISMO) c.stroke(); else c.fill(); }
-      const e = corpo * mistura(.3, 1, nasce) / 1000; c.save(); c.translate(x, y); c.scale(e, e); c.globalAlpha = nasce; c.fill(glifo.forma); c.restore();
+      c.globalAlpha = claro; if (R > .4) { c.beginPath(); c.arc(x, y, R, 0, TAU); if (TIPOS[k] === ALGARISMO) c.stroke(); else c.fill(); }
+      const e = corpo * mistura(.3, 1, nasce) / 1000; c.save(); c.translate(x, y); c.scale(e, e); c.globalAlpha = nasce * claro; c.fill(glifo.forma); c.restore();
     }
 
     function desenha() {
@@ -301,7 +303,7 @@
       c.setTransform(g.d, 0, 0, g.d, tela.width / 2, tela.height / 2); c.lineCap = c.lineJoin = 'round';
       // O que é próprio de cada desenho sai e entra; os fios se formam quando os pontos chegam.
       if (viaja) A.linhas(c, P, t, gMae(), 1 - suave(s / .9));
-      B.linhas(c, Q, t, filha ? g : gMae(), viaja ? suave((s - VIAGEM * .75) / 1.1) : 1);
+      B.linhas(c, Q, t, filha ? g : gMae(), (viaja ? suave((s - VIAGEM * .75) / 1.1) : 1) * (1 - destaque() * .45));
       if (filha) for (const fio of B.fios) for (let q = 0; q < trechosDe(fio); q++) {
         const n = fio.lugares.length, forca = .75 * suave((Math.min(KQ[fio.lugares[q]], KQ[fio.lugares[(q + 1) % n]]) - .35) / .65); if (forca < .01) continue;
         const p = pontas(fio, Q, q); risco(c, g, forca, 1.35); c.beginPath(); c.moveTo(...p[1]); ligaCurva(c, ...p, fio.dobra(q)); c.stroke();
@@ -309,12 +311,12 @@
       for (let k = 0; k < N; k++) {
         const l = lugar(k), b = mistura(A.brilho(k, t), B.brilho(l, t), K[k]), [x, y] = P[k], proprio = (B.raio && B.raio(l, g)) || 0, vazado = TIPOS[k] === ALGARISMO;
         const u = COM_LETRAS ? mistura(A.letra(k, t), B.letra(l, t), K[k]) : 0; if (u > .01) { letra(k, x, y, u, b); continue; }
-        const base = TAMANHOS[k] * g.z, r = mistura(base, proprio || base, K[k]) * (1 + b * .35);
+        const base = TAMANHOS[k] * g.z, r = mistura(base, proprio || base, K[k]) * (1 + b * .35) * (1 + realce[eixoDe(k)] * .22), claro = apagado(k);
         c.fillStyle = c.strokeStyle = cor.eixos[eixoDe(k)]; c.lineWidth = 1.8 * g.z; c.beginPath(); c.arc(x, y, r, 0, TAU);
         // O fundo do ponto esconde as linhas que passam por baixo.
         if (cor.fundo) { const f = c.fillStyle; c.fillStyle = cor.fundo; c.globalAlpha = 1; c.fill(); c.fillStyle = f; }
         else { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.fill(); c.globalCompositeOperation = 'source-over'; }
-        if (vazado) c.stroke(); else c.fill();
+        c.globalAlpha = claro; if (vazado) c.stroke(); else c.fill(); c.globalAlpha = 1;
         if (TIPOS[k] >= MAIS) { // o sinal é recortado no ponto
           const e = r * .56; if (cor.fundo) c.strokeStyle = cor.fundo; else c.globalCompositeOperation = 'destination-out';
           c.lineWidth = r * .3; if (TIPOS[k] === MAIS) { traco(c, [[x - e, y], [x + e, y]]); traco(c, [[x, y - e], [x, y + e]]); } else traco(c, [[x - e * .5, y + e], [x + e * .5, y - e]]);
@@ -326,7 +328,7 @@
     }
     function passo(ms) {
       quadro = 0; if (!visivel || pausado) return;
-      const dt = Math.min(.05, (ms - antesT) / 1000 || 0); antesT = ms; t += dt;
+      const dt = Math.min(.05, (ms - antesT) / 1000 || 0); antesT = ms; t += dt; realce.forEach((v, n) => { realce[n] = limita(v + limita((n === foco) - v, -Math.abs(dt) / .35, Math.abs(dt) / .35)); });
       if (parte > 0 && (parte -= dt) <= 0) { combina(); atual = cena; mudou = t; viaja = true; }
       if (viaja && t - mudou > VIAGEM + ESPERA + 1) { viaja = false; antes = atual; if (mala) { mala = desvio = null; ['--sobra-x', '--sobra-y'].forEach((v) => espaco.style.removeProperty(v)); } }
       desenha(); quadro = requestAnimationFrame(passo);
@@ -375,6 +377,7 @@
     }
 
     const api = {
+      destaca(n) { foco = n; if (pausado) { realce.forEach((_, q) => { realce[q] = +(q === n); }); desenha(); } },
       guardaMae,
       // Ao abrir a página de um eixo, os pontos saem do desenho da mãe e formam o da filha.
       chega() {
@@ -414,6 +417,11 @@
     menosMovimento.addEventListener('change', (e) => { pausado = e.matches; mostra(); });
     tela.after(botao); mostra();
 
+    if (cena === 'inicial') { // o cursor ou o teclado em um eixo destaca os pontos da cor dele
+      const eixos = [...document.querySelectorAll('.hero-keywords .keyword')], em = (f) => eixos.findIndex(f), escolhe = () => { const n = em((e) => e.dataset.sobre); arte.destaca(n >= 0 ? n : em((e) => e.matches(':focus-visible'))); };
+      eixos.forEach((e) => { e.addEventListener('pointerenter', (v) => { if (v.pointerType === 'mouse') { e.dataset.sobre = 'sim'; escolhe(); } }); e.addEventListener('pointerleave', () => { delete e.dataset.sobre; escolhe(); }); e.addEventListener('focus', escolhe); e.addEventListener('blur', escolhe); });
+      addEventListener('pageshow', () => { eixos.forEach((e) => delete e.dataset.sobre); escolhe(); });
+    }
     if (cena === 'inicial') addEventListener('pagehide', arte.guardaMae); else arte.chega();
   });
 
