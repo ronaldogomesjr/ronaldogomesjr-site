@@ -83,14 +83,28 @@
     return [clean.slice(0, end), clean.slice(end).trim()];
   }
 
+  const CATEGORIES = [
+    ["categoria_pesquisa", "pesquisa", "research"],
+    ["categoria_extensao", "extensão", "outreach"],
+    ["categoria_internacionalizacao", "internacionalização", "internationalisation"]
+  ];
+
+  function metaText(item, lang) {
+    const categories = CATEGORIES
+      .filter(([name]) => item[name] === true)
+      .map(([, pt, en]) => lang === "en" ? en : pt)
+      .join(", ");
+    return [categories, projectPeriod(item), localized(item, lang, "parceiros")].filter(Boolean).join(" · ");
+  }
+
+  const isPast = (item) => item.situacao === "encerrado";
+
   let restCount = 0;
 
   function projectHTML(item, lang) {
     const title = localized(item, lang, "titulo");
     const description = localized(item, lang, "descricao");
-    const partners = localized(item, lang, "parceiros");
-    const period = projectPeriod(item);
-    const meta = [period, partners].filter(Boolean).join(" · ");
+    const meta = metaText(item, lang);
     const url = projectLink(item, lang);
     const linkLabel = lang === "en" ? "Access →" : "Acessar →";
     const [summary, rest] = splitDescription(description);
@@ -109,6 +123,27 @@
           </div>` : ""}
         </div>
       </article>
+    `;
+  }
+
+  // Encerrados: um bloco só, no formato das listas de publicações.
+  function pastHTML(items, lang) {
+    if (!items.length) return "";
+    return `
+      <section class="section-row year-group projects-past">
+        <h2>${lang === "en" ? "completed" : "encerrados"}</h2>
+        <ol class="year-items">
+          ${items.map((item) => {
+            const url = projectLink(item, lang);
+            return `<li class="publication-details">
+              <h3 class="publication-title">${escapeHTML(localized(item, lang, "titulo"))}</h3>
+              <p>${escapeHTML(localized(item, lang, "descricao"))}</p>
+              <p class="item-meta">${escapeHTML(metaText(item, lang))}</p>
+              ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${lang === "en" ? "Access →" : "Acessar →"}</a>` : ""}
+            </li>`;
+          }).join("")}
+        </ol>
+      </section>
     `;
   }
 
@@ -133,10 +168,12 @@
 
       if (!response.ok) throw new Error("projects-json");
       const data = await response.json();
-      const items = visibleProjects(data.items, lang);
+      // Nas páginas do filtro, o build indica a categoria em data-categoria.
+      const category = element.dataset.categoria;
+      const items = visibleProjects(data.items, lang).filter((item) => !category || item[category] === true);
 
       element.innerHTML = items.length
-        ? items.map((item) => projectHTML(item, lang)).join("")
+        ? items.filter((item) => !isPast(item)).map((item) => projectHTML(item, lang)).join("") + pastHTML(items.filter(isPast), lang)
         : `<p class="cms-message">${lang === "en" ? "No projects available." : "Nenhum projeto disponível."}</p>`;
     } catch (error) {
       console.error(error);

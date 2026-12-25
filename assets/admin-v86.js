@@ -68,6 +68,17 @@
     axisFields.map(([name]) => [name, items.some(item => Boolean(item && item[name]))])
   );
 
+  const projectCategoryFields = [
+    ["categoria_pesquisa", "checkbox", "Categoria: pesquisa"],
+    ["categoria_extensao", "checkbox", "Categoria: extensão"],
+    ["categoria_internacionalizacao", "checkbox", "Categoria: internacionalização"]
+  ];
+  const projectStatusOptions = ["em andamento", "encerrado"];
+  const projectClassification = (...items) => ({
+    ...Object.fromEntries(projectCategoryFields.map(([name]) => [name, items.some(item => Boolean(item && item[name]))])),
+    situacao: items.some(item => item && item.situacao === "encerrado") ? "encerrado" : "em andamento"
+  });
+
   const publicationFields = [
     ["ano", "text", "Ano"],
     ["titulo", "text", "Título"],
@@ -470,12 +481,14 @@
       minItems: 10,
       emptyLabel: "seção disponível",
       label: item => item.titulo_pt || item.titulo_en || "",
-      meta: item => [projectPeriod(item), item.titulo_en].filter(Boolean).join(" · "),
+      meta: item => [projectPeriod(item), item.situacao === "encerrado" && "encerrado", item.titulo_en].filter(Boolean).join(" · "),
       fields: [
         ["titulo_pt", "text", "Título em português"],
         ["titulo_en", "text", "Título em inglês"],
         ["descricao_pt", "textarea", "Descrição em português"],
         ["descricao_en", "textarea", "Descrição em inglês"],
+        ...projectCategoryFields,
+        ["situacao", "select", "Situação", projectStatusOptions],
         ["ano_inicio", "text", "Ano de início — compartilhado"],
         ["ano_fim", "text", "Ano de término — compartilhado"],
         ["parceiros_pt", "text", "Parceiros / instituições em português"],
@@ -1000,6 +1013,7 @@
         visibilidade_definida: item.visibilidade_definida === true,
         destaque: Boolean(item.destaque),
         ...axisValues(item),
+        ...projectClassification(item),
         ordem: Number(item.ordem || 999)
       };
     }
@@ -1021,6 +1035,7 @@
       visibilidade_definida: item.visibilidade_definida === true,
       destaque: Boolean(item.destaque),
       ...axisValues(item),
+      ...projectClassification(item),
       ordem: Number(item.ordem || 999)
     };
   }
@@ -1102,6 +1117,7 @@
           visibilidade_definida: Boolean(ptItem.visibilidade_definida || enItem.visibilidade_definida),
           destaque: Boolean(ptItem.destaque || enItem.destaque),
           ...axisValues(ptItem, enItem),
+          ...projectClassification(ptItem, enItem),
           ordem: Math.min(Number(ptItem.ordem || 999), Number(enItem.ordem || 999))
         }
       });
@@ -1465,7 +1481,7 @@
     if (currentCollection === "projetos") {
       const p = document.createElement("p");
       p.className = "hint";
-      p.textContent = "Cada seção corresponde a um único projeto. Preencha, na mesma seção, o título e a descrição em português e em inglês. Os anos, a visibilidade e a ordem são compartilhados pelas duas versões. Há pelo menos 10 seções disponíveis.";
+      p.textContent = "Cada seção corresponde a um único projeto. Preencha, na mesma seção, o título e a descrição em português e em inglês. Os anos, a visibilidade e a ordem são compartilhados pelas duas versões. Marque ao menos uma categoria: sem ela, o projeto aparece só em “todos”. Para incluir outro projeto, clique em novo item.";
       form.appendChild(p);
     }
 

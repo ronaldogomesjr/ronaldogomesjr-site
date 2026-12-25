@@ -69,7 +69,7 @@ A pasta `public/` é gerada automaticamente e não deve ser versionada.
 - `assets/footer-links.js` — rodapé e links;
 - `assets/admin-v86.js` — painel principal;
 - `assets/admin-concept-pages-v5.js` — páginas conceituais no painel;
-- `assets/projects-render-v78.js` — projetos;
+- `assets/projects-render-v78.js` — projetos (as páginas por categoria são geradas em `build.js`);
 - `assets/textbooks-render-v83.js` — livros didáticos;
 - `assets/academic-books-render-v79.js` — livros acadêmicos;
 - `assets/research-groups-v72.js` — redes e grupos de pesquisa;

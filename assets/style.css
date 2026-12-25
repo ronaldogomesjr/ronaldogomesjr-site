@@ -2784,3 +2784,6 @@ body .keyword:hover::after, body .keyword:focus-visible::after { transform: tran
 
 /* Orientações: o texto de abertura e a lista dividem uma só linha. */
 body [data-page-sections]:has(+ .supervision-list) .section-row:last-child { border-bottom: 0; }
+
+/* Projetos encerrados: título, resumo e dados, no formato das listas de publicações. */
+body .projects-past .publication-title + p { margin-top: 7px; }

@@ -371,6 +371,43 @@ const routes = [
   ["/pt/educacao-linguistica/", "/en/language-education/"]
 ];
 
+// Projetos: a lista completa e uma página por categoria, geradas a partir da mesma página.
+const projectFilters = [
+  { path: ["", ""], label: ["todos", "all"] },
+  { field: "categoria_pesquisa", path: ["pesquisa/", "research/"], label: ["pesquisa", "research"], title: ["Projetos de pesquisa", "Research projects"] },
+  { field: "categoria_extensao", path: ["extensao/", "outreach/"], label: ["extensão", "outreach"], title: ["Projetos de extensão", "Outreach projects"] },
+  { field: "categoria_internacionalizacao", path: ["internacionalizacao/", "internationalisation/"], label: ["internacionalização", "internationalisation"], title: ["Projetos de internacionalização", "Internationalisation projects"] }
+];
+const projectBase = ["/pt/projetos/", "/en/projects/"];
+
+function projectCount(name) {
+  return (projectsData.items || []).filter((item) =>
+    item && (String(item.titulo_pt || "").trim() || String(item.titulo_en || "").trim()) &&
+    !(item.visibilidade_definida === true && item.visivel === false) &&
+    (!name || item[name] === true)
+  ).length;
+}
+
+["pt", "en"].forEach((lang, index) => {
+  const source = fs.readFileSync(path.join(out, projectBase[index], "index.html"), "utf8");
+  for (const current of projectFilters) {
+    const links = projectFilters.map((filter) => {
+      const mark = filter === current ? ' aria-current="page"' : "";
+      return `<li><a href="${projectBase[index]}${filter.path[index]}"${mark}>${filter.label[index]} <span>${projectCount(filter.field)}</span></a></li>`;
+    }).join("");
+    const bar = `<nav class="publication-filter" aria-label="${lang === "en" ? "Filter by category" : "Filtrar por categoria"}"><ul>${links}</ul></nav>\n  `;
+    let html = source.replace(/<section class="section-list cms-list" data-cms="projetos"/, (match) =>
+      `${bar}${match}${current.field ? ` data-categoria="${current.field}"` : ""}`);
+    if (current.title) {
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${current.title[index]} — Ronaldo Gomes Jr.</title>`);
+    }
+    const directory = path.join(out, projectBase[index], current.path[index]);
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, "index.html"), html, "utf8");
+  }
+});
+routes.push(...projectFilters.filter((filter) => filter.field).map((filter) => projectBase.map((base, index) => base + filter.path[index])));
+
 // Descrição da página inicial para buscadores e compartilhamento; não aparece na página.
 const homeDescription = {
   pt: "Pesquisa na interseção entre design, tecnologias digitais e educação linguística. Publicações, projetos, materiais didáticos e processos em construção.",
