@@ -529,6 +529,54 @@ function themeButton(lang) {
   return `<button type="button" class="theme-toggle" aria-pressed="false" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z"/></svg></button>\n  `;
 }
 
+// Artes das páginas internas (assets/arte-paginas.js): os 64 pontos da base64, com uma ideia por página.
+// O código vem do título de cada página; os dados, dos mesmos arquivos do painel.
+const semPreencher = (text) => Buffer.from(text, "utf8").toString("base64").replace(/=+$/, "");
+const supervisionsData = JSON.parse(fs.readFileSync(path.join(root, "content", "orientacoes.json"), "utf8"));
+const supervisionSpans = (supervisionsData.items || [])
+  .filter((item) => item && item.visivel !== false && Number(item.ano_inicio))
+  .map((item) => [Number(item.ano_inicio), Number(item.ano_fim) || 0, item.nivel])
+  .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+const visibleProjectItems = (projectsData.items || [])
+  .filter((item) => item && String(item.titulo_pt || item.titulo_en || "").trim() && !(item.visibilidade_definida === true && item.visivel === false))
+  .sort((a, b) => Number(a.ordem ?? 9999) - Number(b.ordem ?? 9999));
+
+function pageArt(cena, forma, { codigo = "", dados = "" } = {}) {
+  return `<div class="arte-pagina arte-pagina--${forma} arte-pagina--${cena}" aria-hidden="true"><canvas data-pagina="${cena}" data-codigo="${codigo}" data-dados="${escapeHTML(dados)}"></canvas></div>`
+    .replace(cena === "contato" || cena === "404" ? ' aria-hidden="true"' : "", "");
+}
+
+function addPageArt(url, art, place) {
+  const filePath = path.join(out, url.endsWith(".html") ? url : path.join(url, "index.html"));
+  const html = fs.readFileSync(filePath, "utf8");
+  const title = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "").trim();
+  const next = place(html, art(title));
+  if (next === html) console.warn(`Aviso: sem lugar para a arte em ${url}`);
+  fs.writeFileSync(filePath, next
+    .replace("</head>", '  <link rel="stylesheet" href="/assets/arte-paginas.css" />\n</head>')
+    .replace("</body>", '<script src="/assets/arte-caracteres.js"></script>\n<script src="/assets/arte-paginas.js"></script>\n</body>'), "utf8");
+}
+const beforeList = (html, art) => html.replace(/<section class="section-list/, (match) => `${art}\n  ${match}`);
+const afterHero = (html, art) => html.replace(/<\/section>/, (match) => `${match}\n  ${art}`);
+const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main>`);
+
+["pt", "en"].forEach((lang, i) => {
+  addPageArt(["/pt/pesquisa/", "/en/research/"][i], (title) => pageArt("pesquisa", "faixa", { codigo: semPreencher(title) }), afterHero);
+  addPageArt(["/pt/orientacoes/", "/en/supervisions/"][i], (title) => pageArt("orientacoes", "faixa", {
+    codigo: semPreencher(title),
+    dados: JSON.stringify({ de: Math.min(...supervisionSpans.map((x) => x[0])), ate: Math.max(...supervisionSpans.flat().filter(Number)), itens: supervisionSpans })
+  }), afterHero);
+  for (const filter of projectFilters) addPageArt(projectBase[i] + filter.path[i], (title) => pageArt("projetos", "faixa", {
+    codigo: semPreencher(title),
+    dados: JSON.stringify({ ativo: filter.field || "", itens: visibleProjectItems.map((item) => ({ ano: Number(item.ano_inicio) || new Date().getFullYear(), tipos: projectFilters.map((f) => f.field).filter((f) => f && item[f] === true) })) })
+  }), afterHero);
+  for (const filter of publicationFilters) addPageArt(filter.url[i], (title) => pageArt("publicacoes", "regua", { codigo: semPreencher(title) }), beforeList);
+  addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
+  addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("sobre", "chave"), (html, art) => html.replace(/(<h2>(?:Concepção visual|Visual concept)<\/h2>\s*<div>\s*<p>[\s\S]*?<\/p>)/, (match) => `${match}\n        ${art}`));
+  addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "cena", { codigo: semPreencher(["contato", "e-mail"][i]) }), afterMain);
+});
+addPageArt("404.html", () => pageArt("404", "cena", { codigo: semPreencher("404") }), afterMain);
+
 const notFound = path.join(out, "404.html");
 for (const filePath of [notFound, ...walkHtml(path.join(out, "pt")), ...walkHtml(path.join(out, "en"))]) {
   if (!fs.existsSync(filePath)) continue;
