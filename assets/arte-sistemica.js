@@ -1,16 +1,16 @@
 /*
-  Artes do site: uma arte mãe e três filhas, feitas com os mesmos 62 pontos.
-  O número vem da tipografia: 26 maiúsculas, 26 minúsculas e 10 algarismos.
-  Nas artes, são 26 pontos maiores, 26 menores e 10 vazados, todos sempre visíveis.
+  Artes do site: uma arte mãe e três filhas, feitas com os mesmos 64 pontos.
+  O número vem da base 64, que escreve qualquer conteúdo digital com 26 maiúsculas, 26 minúsculas, 10 algarismos e 2 sinais, + e /.
+  Nas artes, são 26 pontos maiores, 26 menores, 10 vazados e 2 com o sinal recortado, todos sempre visíveis.
     inicial               a mãe: pontos dispersos à deriva, que se ligam quando se aproximam
     design                uma folha em cinco dobraduras, da folha ao voo, que recomeça o processo
     tecnologia-digital    uma ponte entre duas pessoas, que trocam mensagens
     educacao-linguistica  cinco balões de fala, que conversam
-  Nada além dos 62 pontos deve parecer um ponto: mensagens e detalhes são feitos só de linhas.
+  Nada além dos 64 pontos deve parecer um ponto: mensagens e detalhes são feitos só de linhas.
   Uso: <canvas data-arte="inicial | design | tecnologia-digital | educacao-linguistica">
 */
 (() => {
-  const N = 62, FIOS = 5, TAU = Math.PI * 2;
+  const N = 64, FIOS = 5, TAU = Math.PI * 2;
   const acaso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const suave = (x) => { x = limita(x); return x * x * (3 - 2 * x); };
@@ -24,10 +24,10 @@
 
   /*
     Tamanho, cor e miolo são do ponto e não mudam de um desenho a outro.
-    Cada filha tem 62 lugares, com o mesmo número de maiúsculas, minúsculas e algarismos; cada ponto vai para um lugar do seu tipo.
+    Cada filha tem 64 lugares, com o mesmo número de maiúsculas, minúsculas, algarismos e sinais; cada ponto vai para um lugar do seu tipo.
   */
-  const MAIUSCULA = 0, MINUSCULA = 1, ALGARISMO = 2;
-  const TIPOS = []; for (let k = 0, n = 0; k < N; k++) TIPOS.push(k % 6 === 3 ? ALGARISMO : n++ % 2);
+  const MAIUSCULA = 0, MINUSCULA = 1, ALGARISMO = 2, MAIS = 3, BARRA = 4;
+  const TIPOS = []; for (let k = 0, n = 0; k < N; k++) TIPOS.push(k >= N - 2 ? MAIS + k - (N - 2) : k % 6 === 3 ? ALGARISMO : n++ % 2);
   const eixoDe = (k) => k % 3;
   /*
     Velocidades: na mãe, no design e na educação linguística, os pontos andam em média 10 px por segundo;
@@ -37,8 +37,8 @@
 
   /* ---------- Mãe: à deriva ---------- */
   // Lugares irregulares, com núcleos e vazios.
-  const LUGARES = [[-0.86,0.24],[0.06,-0.34],[0.27,-0.47],[0.38,0.86],[0.59,-0.81],[-0.7,-0.09],[-0.14,-0.24],[0.25,-0.27],[0.28,0.6],[0.49,-0.42],[-0.54,0.2],[-0.31,-0.23],[0.47,-0.07],[-0.14,0.67],[0.62,-0.09],[-0.41,0.28],[-0.06,0.09],[0.47,0.19],[-0.3,0.69],[0.67,0.15],[-0.36,0.44],[-0.31,0.15],[0.47,0.37],[-0.44,0.61],[0.87,0.21],[-0.51,0.41],[-0.45,-0.16],[0.67,0.39],[-0.18,0.51],[0.86,-0.18],[-0.62,0.53],[-0.46,-0.39],[0.61,0.55],[-0.06,0.37],[0.86,-0.46],[-0.64,0.7],[-0.57,-0.51],[0.73,0.68],[0.25,0.42],[0.68,-0.42],[0.25,-0.82],[-0.9,-0.27],[-0.04,-0.89],[-0.32,-0.74],[0.23,0.02],[0.1,0.75],[-0.95,-0.04],[0.06,-0.69],[-0.61,-0.72],[-0.08,0.91],[-0.71,0.39],[-0.19,-0.53],[-0.67,-0.31],[0.95,0.03],[0.78,-0.02],[0.44,-0.63],[0.42,-0.82],[0.46,0.59],[0.18,0.22],[0.12,-0.16],[-0.24,-0.01],[-0.22,0.3]];
-  const TAMANHOS = TIPOS.map((tipo, k) => [5.6 + 3 * acaso(k + 50) ** 2, 3.5 + .5 * acaso(k + 50), 5.2][tipo]);
+  const LUGARES = [[-0.86,0.24],[0.06,-0.34],[0.27,-0.47],[0.38,0.86],[0.59,-0.81],[-0.7,-0.09],[-0.14,-0.24],[0.25,-0.27],[0.28,0.6],[0.49,-0.42],[-0.54,0.2],[-0.31,-0.23],[0.47,-0.07],[-0.14,0.67],[0.62,-0.09],[-0.41,0.28],[-0.06,0.09],[0.47,0.19],[-0.3,0.69],[0.67,0.15],[-0.36,0.44],[-0.31,0.15],[0.47,0.37],[-0.44,0.61],[0.87,0.21],[-0.51,0.41],[-0.45,-0.16],[0.67,0.39],[-0.18,0.51],[0.86,-0.18],[-0.62,0.53],[-0.46,-0.39],[0.61,0.55],[-0.06,0.37],[0.86,-0.46],[-0.64,0.7],[-0.57,-0.51],[0.73,0.68],[0.25,0.42],[0.68,-0.42],[0.25,-0.82],[-0.9,-0.27],[-0.04,-0.89],[-0.32,-0.74],[0.23,0.02],[0.1,0.75],[-0.95,-0.04],[0.06,-0.69],[-0.61,-0.72],[-0.08,0.91],[-0.71,0.39],[-0.19,-0.53],[-0.67,-0.31],[0.95,0.03],[0.78,-0.02],[0.44,-0.63],[0.42,-0.82],[0.46,0.59],[0.18,0.22],[0.12,-0.16],[-0.24,-0.01],[-0.22,0.3],[0.06,0.54],[0.66,-0.62]];
+  const TAMANHOS = TIPOS.map((tipo, k) => [5.6 + 3 * acaso(k + 50) ** 2, 3.5 + .5 * acaso(k + 50), 5.2, 7.6, 7.6][tipo]);
   const vaga = (k, t, n) => { const f = acaso(k + 90) * TAU, v = .235 + acaso(k + 130) * .235; return n ? Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5) : Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3); };
   const arqueado = (A, B, arco) => { const M = [(A[0] + B[0]) / 2 - (B[1] - A[1]) * arco, (A[1] + B[1]) / 2 + (B[0] - A[0]) * arco]; return (q) => [0, 1].map((e) => (1 - q) ** 2 * A[e] + 2 * q * (1 - q) * M[e] + q * q * B[e]); };
   const arco = (i, j) => (acaso(i * 41 + j) - .5) * .6;
@@ -73,11 +73,11 @@
   };
 
   /* ---------- Design: processo ---------- */
-  // Dá tipo a cada lugar: os destacados são maiúsculas; em cada fio, dois são algarismos; o restante completa a conta.
-  function tipa(destaque, fio) {
-    const tipos = destaque.map((d) => (d ? MAIUSCULA : -1));
+  // Dá tipo a cada lugar: os dois sinais têm lugar certo; os destacados são maiúsculas; em cada fio, dois são algarismos; o restante completa a conta.
+  function tipa(destaque, fio, mais, barra) {
+    const tipos = destaque.map((d, k) => (k === mais ? MAIS : k === barra ? BARRA : d ? MAIUSCULA : -1));
     for (let f = 0; f < FIOS; f++) { const livres = tipos.flatMap((x, k) => (x < 0 && fio[k] === f ? [k] : [])); for (const u of [.2, .7]) tipos[livres[Math.floor(livres.length * u)]] = ALGARISMO; }
-    let faltam = 26 - destaque.filter(Boolean).length; const livres = tipos.flatMap((x, k) => (x < 0 ? [k] : [])), salto = livres.length / Math.max(1, faltam);
+    let faltam = 26 - tipos.filter((x) => x === MAIUSCULA).length; const livres = tipos.flatMap((x, k) => (x < 0 ? [k] : [])), salto = livres.length / Math.max(1, faltam);
     livres.forEach((k) => { tipos[k] = MINUSCULA; }); for (let n = 0; n < faltam; n++) tipos[livres[Math.floor((n + .5) * salto)]] = MAIUSCULA;
     return tipos;
   }
@@ -100,11 +100,11 @@
   const ETAPA = 2.6, daEtapa = (f, t) => resto(t / ETAPA - f, FIOS), ativa = (f, t) => { const s = daEtapa(f, t); return s < 1.4 ? suave(s / .3) * (1 - suave((s - .95) / .45)) : 0; };
   const centro = (f, t, g) => { const v = f === 4 ? ativa(4, t) : 0; return [ONDE[f][0] * g.w * .43 + Math.sin(t * .92 + f * 2) * g.m * .016 + v * g.m * .06, ONDE[f][1] * g.h * .46 + Math.cos(t * .8 + f) * g.m * .016 - v * g.m * .06]; };
   const papel = (f, x, y, t, g) => { const c = centro(f, t, g), e = Math.min(g.w * .138, g.h * .188) * ONDE[f][2] * (1 + ativa(f, t) * .07), a = Math.sin(t * .4 + f * 1.7) * .05 + [-.1, .05, .1, .16, 0][f]; return [c[0] + (x * Math.cos(a) - y * Math.sin(a)) * e, c[1] + (y * Math.cos(a) + x * Math.sin(a)) * e]; };
-  const REPARTE = [[3, 4, 2, 4], [2, 3, 3, 3, 2], [4, 1, 2, 1, 4], [3, 1, 1, 4], [4, 2, 2, 1, 2, 4]]; // quantos pontos em cada lado, contando o vértice inicial
+  const REPARTE = [[3, 4, 3, 4], [2, 3, 3, 3, 2], [4, 1, 2, 1, 4], [3, 1, 1, 4], [5, 2, 2, 1, 2, 4]]; // quantos pontos em cada lado, contando o vértice inicial
   const LADOS = FOLHA.flatMap((v, f) => REPARTE[f].flatMap((m, i) => Array.from({ length: m }, (_, q) => ({ f, vertice: !q, p: [0, 1].map((e) => mistura(v[i][e], v[(i + 1) % v.length][e], q / m)) }))));
   const dobraduras = {
     fios: FOLHA.map((_, f) => ({ lugares: LADOS.flatMap((l, k) => (l.f === f ? [k] : [])), fecha: true, dobra: () => 0 })),
-    tipos: tipa(LADOS.map((l) => l.vertice), LADOS.map((l) => l.f)),
+    tipos: tipa(LADOS.map((l) => l.vertice), LADOS.map((l) => l.f), 0, LADOS.findIndex((l) => l.f === 4)),
     pos: (k, t, g) => papel(LADOS[k].f, ...LADOS[k].p, t, g),
     linhas(c, P, t, g, a) {
       a **= 4; // só aparece quando os pontos já chegaram
@@ -128,10 +128,10 @@
   const noArco = (x) => mistura(CHAO + .08, ARCO[2], (x / ARCO[1]) ** 2);
   // De fora para dentro, nos dois lados: posição e tipo de cada lugar.
   const V = MAIUSCULA, v = MINUSCULA, n = ALGARISMO, XIS = [1.04, .84, .68, .45, .27, .09], NO_ARCO = [.6, .48, .36, .25, .14, .05];
-  const espelha = (ps) => [...ps.map(([x, y, tipo]) => [-x, y, tipo]), ...ps.slice().reverse()];
+  const espelha = (ps, meio = []) => [...ps.map(([x, y, tipo]) => [-x, y, tipo]), ...meio, ...ps.slice().reverse()];
   const doPilar = (s) => [[-.08, CHAO, v], [.08, CHAO, v], [.08, .09, V], [.08, .3, s > 0 ? V : v], [.08, .6, v], [.15, .6, v], [.15, .72, n], [-.15, .72, n], [-.15, .6, v], [-.08, .6, v], [-.08, .3, s > 0 ? v : V], [-.08, .09, V]].map(([x, y, tipo]) => [s * PILAR + x, y, tipo]);
   const PARTES = [
-    espelha(XIS.map((x, i) => [x, CORRIMAO, [n, V, v, V, v, V][i]])), espelha(XIS.map((x, i) => [x, CHAO, [V, v, V, V, V, v][i]])),
+    espelha(XIS.map((x, i) => [x, CORRIMAO, [n, V, v, V, V, v][i]]), [[0, CORRIMAO, MAIS]]), espelha(XIS.map((x, i) => [x, CHAO, [V, v, V, V, V, v][i]]), [[0, CHAO, BARRA]]),
     espelha(NO_ARCO.map((x, i) => [x, noArco(x), [V, V, n, V, v, v][i]])), doPilar(-1), doPilar(1), [[-.94, CHAO, n], [.94, CHAO, n]] // por último, as cabeças
   ];
   const PONTE = PARTES.flat(), CABECA = N - 2;
@@ -144,7 +144,7 @@
     fios: PARTES.slice(0, 5).map((p, f) => { const de = PARTES.slice(0, f).flat().length; return { lugares: p.map((_, q) => de + q), fecha: f > 2, dobra: () => (f === 2 ? 1 : 0) }; }),
     tipos: PONTE.map((p) => p[2]),
     pos(k, t, g) { const [x, y] = PONTE[k], p = naPonte(x, y, t, g); return k < CABECA ? p : [p[0], p[1] - corpo(g) * 3.3]; },
-    raio: (k, g) => (k < CABECA ? 0 : corpo(g) * .74), // a cabeça de cada pessoa é um dos 62 pontos
+    raio: (k, g) => (k < CABECA ? 0 : corpo(g) * .74), // a cabeça de cada pessoa é um dos 64 pontos
     linhas(c, P, t, g, a) {
       a **= 4; const onde = (x, y) => naPonte(x, y, t, g), L = (forca, l, ...ps) => { risco(c, g, a * forca, l); traco(c, ps.map((p) => onde(...p))); };
       L(1, 4, [-1.04, CHAO], [1.04, CHAO]); L(.9, 2, [-1.04, CORRIMAO], [1.04, CORRIMAO]);
@@ -177,7 +177,7 @@
   const fala = (f, t) => { const s = vezDe(f, t); return s < 1.7 ? suave(s / .3) * (1 - suave((s - 1.1) / .6)) : 0; };
   const RONDA = .9; // com este balanço, os balões têm a mesma velocidade média das outras artes
   // Pontos à mesma distância pelo contorno, a partir da ponta do balão.
-  const QUANTOS = [14, 12, 13, 10, 13];
+  const QUANTOS = [14, 12, 14, 11, 13];
   const NO_BALAO = BALOES.flatMap(([, , w, h, lado], f) => {
     const n = CONTORNO.length, linha = [];
     for (let i = 0; i < n; i++) {
@@ -192,7 +192,7 @@
   };
   const baloes = {
     fios: BALOES.map((_, f) => ({ lugares: NO_BALAO.flatMap((l, k) => (l.f === f ? [k] : [])), fecha: true, dobra: (q) => (q === 0 || q === QUANTOS[f] - 1 ? .15 : 1) })),
-    tipos: tipa(NO_BALAO.map((l) => l.q % 3 === 0), NO_BALAO.map((l) => l.f)),
+    tipos: tipa(NO_BALAO.map((l) => l.q % 3 === 0), NO_BALAO.map((l) => l.f), 0, NO_BALAO.findIndex((l) => l.f === 2)),
     pos(k, t, g) { const l = NO_BALAO[k], [x, y, w, h] = balao(l.f, t, g); return [x + l.x * w + vaga(k + l.f, t, 0) * g.m * .003, y + l.y * h + vaga(k + l.f, t, 1) * g.m * .003]; },
     linhas(c, P, t, g, a) {
       for (let f = 0; f < FIOS; f++) {
@@ -224,7 +224,7 @@
   const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
   const VIAGEM = 2.1, ESPERA = .8; // quanto dura o caminho de cada ponto, e a diferença entre o primeiro e o último
 
-  const porTipo = (B) => { const livres = [0, 1, 2].map((tipo) => B.tipos.flatMap((x, l) => (x === tipo ? [l] : []))); return TIPOS.map((tipo) => livres[tipo].shift()); };
+  const porTipo = (B) => { const livres = [0, 1, 2, 3, 4].map((tipo) => B.tipos.flatMap((x, l) => (x === tipo ? [l] : []))); return TIPOS.map((tipo) => livres[tipo].shift()); };
 
   function Sistema(tela, { cena = 'inicial', tom = 'escuro' } = {}) {
     const c = tela.getContext('2d'), espaco = tela.parentElement, paleta = () => (tom !== 'claro' ? ESCURO : document.documentElement.dataset.tema === 'escuro' ? NOTURNO : CLARO);
@@ -273,6 +273,11 @@
         if (cor.fundo) { const f = c.fillStyle; c.fillStyle = cor.fundo; c.globalAlpha = 1; c.fill(); c.fillStyle = f; }
         else { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.fill(); c.globalCompositeOperation = 'source-over'; }
         if (vazado) c.stroke(); else c.fill();
+        if (TIPOS[k] >= MAIS) { // o sinal é recortado no ponto
+          const e = r * .56; if (cor.fundo) c.strokeStyle = cor.fundo; else c.globalCompositeOperation = 'destination-out';
+          c.lineWidth = r * .3; if (TIPOS[k] === MAIS) { traco(c, [[x - e, y], [x + e, y]]); traco(c, [[x, y - e], [x, y + e]]); } else traco(c, [[x - e * .5, y + e], [x + e * .5, y - e]]);
+          c.globalCompositeOperation = 'source-over';
+        }
       }
       c.globalAlpha = 1;
     }
