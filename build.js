@@ -514,6 +514,12 @@ function publicationCount(type) {
   }
 });
 
+// Teste dos caracteres nos pontos: seletor só da prévia. Não vai para a main.
+for (const filePath of [...walkHtml(path.join(out, "pt")), ...walkHtml(path.join(out, "en"))]) {
+  const html = fs.readFileSync(filePath, "utf8");
+  fs.writeFileSync(filePath, html.replace('<script src="/assets/arte-sistemica.js"></script>', '<script src="/assets/previa-caracteres.js"></script>\n<script src="/assets/arte-caracteres.js"></script>\n$&'), "utf8");
+}
+
 // Versões clara e escura: o tema guardado entra antes da primeira pintura da página
 // e o botão fica no cabeçalho. O clique é tratado em assets/site.js.
 const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro";if(sessionStorage.getItem("arte-mae"))document.documentElement.classList.add("mae-chega")}catch(e){}</script>';
