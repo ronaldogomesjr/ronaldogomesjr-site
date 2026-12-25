@@ -106,7 +106,7 @@ function paragraphHTML(text) {
 }
 
 function sectionsHTML(page, lang) {
-  return [1, 2, 3, 4]
+  return [1, 2, 3, 4, 5, 6]
     .map((number) => ({
       title: field(page, `section${number}_title`, lang),
       text: field(page, `section${number}_text`, lang),
