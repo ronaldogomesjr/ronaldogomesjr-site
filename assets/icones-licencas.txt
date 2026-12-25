@@ -1,0 +1,41 @@
+Ícones do rodapé (desenhos gravados em assets/footer-links.js)
+
+E-mail: Tabler Icons 3.62.0, ícone "mail" preenchido. Licença MIT (texto abaixo).
+  https://github.com/tabler/tabler-icons
+
+Google Acadêmico e ORCID: Simple Icons 16.41.0. Licença CC0 1.0.
+  https://github.com/simple-icons/simple-icons
+  A CC0 cobre o desenho, não a marca. ORCID e o ícone iD são marcas da ORCID, Inc.;
+  Google Scholar é marca da Google LLC.
+
+Lattes: Academicons 1.9.5, de James Walsh e colaboradores. Licença SIL Open Font License 1.1.
+  https://github.com/jpswalsh/academicons
+  https://openfontlicense.org/open-font-license-official-text/
+  Coordenadas arredondadas para uma casa decimal. Plataforma Lattes é marca do CNPq.
+
+Somos UFMG: sem ícone próprio; o rodapé mostra o nome.
+
+----------------------------------------------------------------------
+Tabler Icons
+
+MIT License
+
+Copyright (c) 2020-2026 Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
