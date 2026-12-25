@@ -10,6 +10,10 @@
 .about-page-hero { position: relative; isolation: isolate; }
 .arte-pagina--sobre { position: absolute; z-index: -1; inset: -16px -8px 0 0; pointer-events: none; }
 
+/* Abaixo de "Concepção visual": os 64 pontos viram os 64 caracteres. */
+.arte-pagina--caracteres { height: 380px; margin-top: 28px; }
+@media (max-width: 760px) { .arte-pagina--caracteres { height: 430px; margin-top: 18px; } }
+
 /* Contato: ao lado do título, sem ocupar espaço. */
 .arte-pagina--contato { height: 0; pointer-events: none; }
 .arte-pagina--contato canvas { position: absolute; right: 0; top: -16px; width: min(190px, 44%); height: 68px; }

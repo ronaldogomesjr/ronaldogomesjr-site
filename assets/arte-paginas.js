@@ -5,6 +5,7 @@
     titulo         os caracteres do título da página, codificado em base64
     livros         os dez algarismos, um para cada volume
     sobre          uma linha sinuosa, com um ponto maior para cada ano citado em "Formação e atuação"
+    caracteres     em Sobre, abaixo de "Concepção visual": a rede à deriva, em que os 64 pontos viram os 64 caracteres e voltam; tem botão de pausa
     contato        os pontos chegam dispersos, como na página inicial, e se reúnem em um envelope pequeno
     404            os três algarismos do erro e os quatro caracteres em que a base64 os transforma; tem botão de pausa
   Uso: <canvas data-pagina="..." data-codigo="..." data-dados="...">, montado em build.js.
@@ -42,9 +43,9 @@
   // A rede da página inicial: os mesmos lugares e a mesma regra. Quem está perto se liga.
   const LUGARES = [[-0.86,0.24],[0.06,-0.34],[0.27,-0.47],[0.38,0.86],[0.59,-0.81],[-0.7,-0.09],[-0.14,-0.24],[0.25,-0.27],[0.28,0.6],[0.49,-0.42],[-0.54,0.2],[-0.31,-0.23],[0.47,-0.07],[-0.14,0.67],[0.62,-0.09],[-0.41,0.28],[-0.06,0.09],[0.47,0.19],[-0.3,0.69],[0.67,0.15],[-0.36,0.44],[-0.31,0.15],[0.47,0.37],[-0.44,0.61],[0.87,0.21],[-0.51,0.41],[-0.45,-0.16],[0.67,0.39],[-0.18,0.51],[0.86,-0.18],[-0.62,0.53],[-0.46,-0.39],[0.61,0.55],[-0.06,0.37],[0.86,-0.46],[-0.64,0.7],[-0.57,-0.51],[0.73,0.68],[0.25,0.42],[0.68,-0.42],[0.25,-0.82],[-0.9,-0.27],[-0.04,-0.89],[-0.32,-0.74],[0.23,0.02],[0.1,0.75],[-0.95,-0.04],[0.06,-0.69],[-0.61,-0.72],[-0.08,0.91],[-0.71,0.39],[-0.19,-0.53],[-0.67,-0.31],[0.95,0.03],[0.78,-0.02],[0.44,-0.63],[0.42,-0.82],[0.46,0.59],[0.18,0.22],[0.12,-0.16],[-0.24,-0.01],[-0.22,0.3],[0.06,0.54],[0.66,-0.62]];
   const vaga = (k, t, n) => { const f = acaso(k + 90) * TAU, v = .235 + acaso(k + 130) * .235; return n ? Math.cos(t * v * .87 + f * 2) + .5 * Math.sin(t * v * 1.6 + f * 5) : Math.sin(t * v + f) + .5 * Math.sin(t * v * 1.9 + f * 3); };
-  function afasta(P, z, prende) {
+  function afasta(P, z, prende, folga = 7, minimo = 0) {
     for (let n = 0; n < 6; n++) { for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-      const x = P[i][0] - P[j][0], y = P[i][1] - P[j][1], d = Math.hypot(x, y) || 1, L = (TAMANHOS[i] + TAMANHOS[j] + 7) * z; if (d >= L) continue;
+      const x = P[i][0] - P[j][0], y = P[i][1] - P[j][1], d = Math.hypot(x, y) || 1, L = Math.max(minimo, (TAMANHOS[i] + TAMANHOS[j] + folga) * z); if (d >= L) continue;
       const f = (L - d) / d * .4; P[i][0] += x * f; P[i][1] += y * f; P[j][0] -= x * f; P[j][1] -= y * f;
     } P.forEach(prende); }
     return P;
@@ -126,6 +127,19 @@
         }
       };
     },
+    // Os pontos se abrem um a um, na ordem da base64; por alguns segundos, os 64 são caracteres; depois voltam a ser pontos, na mesma ordem.
+    caracteres() {
+      const CICLO = 22, ABRE = 1, FECHA = 13, ONDA = 7, corpo = (g) => limita(g.w / 40, 17, 25);
+      return {
+        fim: 0, inicio: 11, ponto: 1, corpo,
+        todos(t, g) {
+          const m = corpo(g) * .75, X = g.w / 2 - m, Y = g.h / 2 - m, freia = (x, L) => { const l = L * .8, s = Math.abs(x) - l; return s > 0 ? Math.sign(x) * (l + (L - l) * Math.tanh(s / (L - l))) : x; };
+          return afasta(LUGARES.map((l, k) => [(l[0] + .1 * vaga(k, t, 0)) * g.w * .48, (l[1] + .1 * vaga(k, t, 1)) * g.h * .46]), 1, (p) => { p[0] = freia(p[0], X); p[1] = freia(p[1], Y); }, 7, corpo(g) * 1.35);
+        },
+        letra: (k, t) => { const s = resto(t, CICLO), d = CARACTERES[k] / (N - 1) * ONDA; return suave((s - ABRE - d) / .8) * (1 - suave((s - FECHA - d) / .8)); },
+        linhas(c, P, t, g) { ligacoes(c, P, g, limita(g.w * .13, 62, 118)); }
+      };
+    },
     // Um envelope pequeno, só o contorno e a aba.
     contato() {
       const LADO = 1.52, V = [[-LADO, -1], [LADO, -1], [LADO, 1], [-LADO, 1], [-LADO, -1]], ABA = [[-LADO, -1], [0, .12], [LADO, -1]], feito = reune({ fios: [[V, 47], [ABA, 17, false]], medida: 2 });
@@ -172,7 +186,7 @@
     function desenha() {
       if (!g.w) return;
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tela.width, tela.height); c.setTransform(g.d, 0, 0, g.d, tela.width / 2, tela.height / 2); c.lineCap = c.lineJoin = 'round';
-      const z = g.escala || limita(Math.min(g.w / 560, 1.1), .62) * cena.ponto, P = cena.todos ? cena.todos(t, g) : TIPOS.map((_, k) => cena.pos(k, t, g)), corpo = 20 * limita(g.w / 600, .8, 1.05);
+      const z = g.escala || limita(Math.min(g.w / 560, 1.1), .62) * cena.ponto, P = cena.todos ? cena.todos(t, g) : TIPOS.map((_, k) => cena.pos(k, t, g)), corpo = cena.corpo ? cena.corpo(g) : 20 * limita(g.w / 600, .8, 1.05);
       if (cena.linhas) cena.linhas(c, P, t, g);
       const us = TIPOS.map((_, k) => (cena.letra ? cena.letra(k, t, g) : 0));
       TIPOS.map((_, k) => k).sort((a, b) => us[a] - us[b]).forEach((k) => { // as letras por cima

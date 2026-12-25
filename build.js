@@ -534,7 +534,7 @@ function themeButton(lang) {
 const semPreencher = (text) => Buffer.from(text, "utf8").toString("base64").replace(/=+$/, "");
 function pageArt(cena, forma, { codigo = "", dados = "" } = {}) {
   return `<div class="arte-pagina arte-pagina--${forma} arte-pagina--${cena}" aria-hidden="true"><canvas data-pagina="${cena}" data-codigo="${codigo}" data-dados="${escapeHTML(dados)}"></canvas></div>`
-    .replace(cena === "404" ? ' aria-hidden="true"' : "", "");
+    .replace(["404", "caracteres"].includes(cena) ? ' aria-hidden="true"' : "", "");
 }
 
 function addPageArt(url, art, place) {
@@ -543,6 +543,7 @@ function addPageArt(url, art, place) {
   const title = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "").trim();
   const next = place(html, art(title, html));
   if (next === html) console.warn(`Aviso: sem lugar para a arte em ${url}`);
+  if (html.includes("/assets/arte-paginas.js")) return fs.writeFileSync(filePath, next, "utf8"); // a página já tem outra arte
   fs.writeFileSync(filePath, next
     .replace("</head>", '  <link rel="stylesheet" href="/assets/arte-paginas.css" />\n</head>')
     .replace("</body>", '<script src="/assets/arte-caracteres.js"></script>\n<script src="/assets/arte-paginas.js"></script>\n</body>'), "utf8");
@@ -563,6 +564,7 @@ const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main
   for (const url of comTitulo) addPageArt(url, noTitulo, beforeList);
   addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
   addPageArt(["/pt/sobre/", "/en/about/"][i], (title, html) => pageArt("sobre", "rede", { dados: yearsIn(html, /Formação e atuação|Education and position/) }), (html, art) => html.replace(/<section class="page-hero about-page-hero">/, (match) => `${match}\n    ${art}`));
+  addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("caracteres", "cena"), (html, art) => html.replace(/<h2>(?:Concepção visual|Visual concept)<\/h2>[\s\S]*?<\/article>/, (match) => `${match}\n    ${art}`));
   addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "titulo"), beforeHero);
 });
 addPageArt("404.html", () => pageArt("404", "cena", { codigo: semPreencher("404") }), afterMain);
