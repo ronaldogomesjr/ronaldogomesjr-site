@@ -167,7 +167,7 @@ function updatePhoto(html, page, lang) {
   return replaceElementContent(
     html,
     "data-about-photo",
-    `<img src="${escapeHTML(photoURL)}" alt="${alt}">`
+    `<img src="${escapeHTML(photoURL)}" alt="${alt}" fetchpriority="high">`
   );
 }
 
@@ -374,9 +374,12 @@ const routes = [
 // Projetos: a lista completa e uma página por categoria, geradas a partir da mesma página.
 const projectFilters = [
   { path: ["", ""], label: ["todos", "all"] },
-  { field: "categoria_pesquisa", path: ["pesquisa/", "research/"], label: ["pesquisa", "research"], title: ["Projetos de pesquisa", "Research projects"] },
-  { field: "categoria_extensao", path: ["extensao/", "outreach/"], label: ["extensão", "outreach"], title: ["Projetos de extensão", "Outreach projects"] },
-  { field: "categoria_internacionalizacao", path: ["internacionalizacao/", "internationalisation/"], label: ["internacionalização", "internationalisation"], title: ["Projetos de internacionalização", "Internationalisation projects"] }
+  { field: "categoria_pesquisa", path: ["pesquisa/", "research/"], label: ["pesquisa", "research"], title: ["Projetos de pesquisa", "Research projects"],
+    description: ["Projetos de pesquisa em andamento sobre inteligência artificial, design e tecnologias digitais na educação linguística.", "Ongoing research projects on artificial intelligence, design, and digital technologies in language education."] },
+  { field: "categoria_extensao", path: ["extensao/", "outreach/"], label: ["extensão", "outreach"], title: ["Projetos de extensão", "Outreach projects"],
+    description: ["Projetos de extensão em andamento que compartilham saberes sobre linguagem, tecnologia e inteligência artificial.", "Ongoing outreach projects that share knowledge about language, technology, and artificial intelligence."] },
+  { field: "categoria_internacionalizacao", path: ["internacionalizacao/", "internationalisation/"], label: ["internacionalização", "internationalisation"], title: ["Projetos de internacionalização", "Internationalisation projects"],
+    description: ["Projetos de internacionalização em andamento sobre letramentos críticos em inteligência artificial, com instituições parceiras.", "Ongoing internationalisation projects on critical AI literacies, with partner institutions."] }
 ];
 const projectBase = ["/pt/projetos/", "/en/projects/"];
 
@@ -400,6 +403,7 @@ function projectCount(name) {
       `${bar}${match}${current.field ? ` data-categoria="${current.field}"` : ""}`);
     if (current.title) {
       html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${current.title[index]} — Ronaldo Gomes Jr.</title>`);
+      html = updateMeta(html, { [`meta_description_${lang}`]: current.description[index] }, lang);
     }
     const directory = path.join(out, projectBase[index], current.path[index]);
     fs.mkdirSync(directory, { recursive: true });
@@ -413,6 +417,47 @@ const homeDescription = {
   pt: "Pesquisa na interseção entre design, tecnologias digitais e educação linguística. Publicações, projetos, materiais didáticos e processos em construção.",
   en: "Research at the intersection of design, digital technologies, and language education. Publications, projects, teaching materials, and works in progress."
 };
+
+// Dados estruturados (schema.org) para buscadores; não aparecem na página.
+// Os perfis vêm dos links do painel, e a foto, da página Sobre.
+function structuredData(ptURL, lang) {
+  const profiles = (readJSON(path.join(root, "content", "links.json"), { items: [] }).items || [])
+    .filter((item) => item && item.visivel !== false && /^https?:/i.test(String(item.link || "")))
+    .map((item) => item.link.trim());
+  const orcid = profiles.find((link) => link.includes("orcid.org/"));
+  const photo = (pages.find((item) => item && item.id === "sobre") || {}).foto;
+  const personId = `${siteURL}/#ronaldo`;
+  const person = {
+    "@type": "Person",
+    "@id": personId,
+    name: "Ronaldo Corrêa Gomes Júnior",
+    alternateName: "Ronaldo Gomes Jr.",
+    url: `${siteURL}/${lang}/`,
+    ...(photo && { image: `${siteURL}${photo}` }),
+    jobTitle: lang === "en" ? "Associate Professor" : "Professor Associado",
+    worksFor: {
+      "@type": "CollegeOrUniversity",
+      name: lang === "en" ? "Federal University of Minas Gerais (UFMG)" : "Universidade Federal de Minas Gerais (UFMG)",
+      url: "https://ufmg.br/"
+    },
+    knowsAbout: lang === "en"
+      ? ["design", "digital technology", "language education"]
+      : ["design", "tecnologia digital", "educação linguística"],
+    ...(orcid && { identifier: { "@type": "PropertyValue", propertyID: "ORCID", value: orcid.split("/").pop() } }),
+    sameAs: profiles
+  };
+  const inLanguage = lang === "en" ? "en" : "pt-BR";
+  const graphs = {
+    "/pt/": [
+      { "@type": "WebSite", "@id": `${siteURL}/#site`, name: "Ronaldo Gomes Jr.", url: `${siteURL}/`, inLanguage: ["pt-BR", "en"], author: { "@id": personId } },
+      person
+    ],
+    "/pt/sobre/": [{ "@type": "ProfilePage", inLanguage, mainEntity: person }]
+  };
+  if (!graphs[ptURL]) return "";
+  const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graphs[ptURL] }).replaceAll("<", "\\u003c");
+  return `  <script type="application/ld+json">${json}</script>\n`;
+}
 
 function headTags(html, url, ptURL, enURL, lang) {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "Ronaldo Gomes Jr.";
@@ -432,7 +477,7 @@ function headTags(html, url, ptURL, enURL, lang) {
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-`;
+${structuredData(ptURL, lang)}`;
 }
 
 // Página inicial: trabalhos recentes.

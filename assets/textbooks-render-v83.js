@@ -14,11 +14,27 @@
       .sort((a, b) => Number(a.ordem || 9999) - Number(b.ordem || 9999));
   }
 
+  // Séries e níveis são escritos em português no painel; na página em inglês, os termos usuais são traduzidos.
+  const LEVELS = [
+    [/^Ensino Fundamental\s*[-–—]\s*Anos Iniciais$/i, "Primary education"],
+    [/^Ensino Fundamental\s*[-–—]\s*Anos Finais$/i, "Lower secondary education"],
+    [/^Ensino Médio$/i, "Upper secondary education"],
+    [/^Volume único$/i, "Single volume"],
+    [/^(\d+)[ºo°]\s*ano$/i, "Year $1"]
+  ];
+
+  function localize(value, lang) {
+    const text = String(value || "").trim();
+    if (lang !== "en") return text;
+    const match = LEVELS.find(([pattern]) => pattern.test(text));
+    return match ? text.replace(match[0], match[1]) : text;
+  }
+
   function linkCardsHTML(item, lang) {
     const cards = [];
 
     for (let n = 1; n <= 6; n += 1) {
-      const label = item[`botao${n}_label`];
+      const label = localize(item[`botao${n}_label`], lang);
       const url = item[`botao${n}_url`];
       const image = item[`botao${n}_imagem`] || "";
       if (label && url) cards.push({ label, url, image });
@@ -44,7 +60,7 @@
     const description = lang === "en"
       ? (item.descricao_en || item.descricao_pt || item.descricao || "")
       : (item.descricao_pt || item.descricao || item.descricao_en || "");
-    const meta = [item.editora, item.ano, item.nivel].filter(Boolean).join(" · ");
+    const meta = [item.editora, item.ano, localize(item.nivel, lang)].filter(Boolean).join(" · ");
 
     return `
       <article class="section-row textbook-row">

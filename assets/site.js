@@ -3,9 +3,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const button = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
   if (!button || !nav) return;
-  button.addEventListener('click', function () {
-    const isOpen = nav.classList.toggle('open');
+  const labels = document.documentElement.lang.startsWith('en') ? ['Open menu', 'Close menu'] : ['Abrir menu', 'Fechar menu'];
+  function setOpen(isOpen) {
+    nav.classList.toggle('open', isOpen);
     button.setAttribute('aria-expanded', String(isOpen));
+    button.setAttribute('aria-label', labels[Number(isOpen)]);
+  }
+  button.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+    setOpen(false);
+    button.focus();
   });
 });
 

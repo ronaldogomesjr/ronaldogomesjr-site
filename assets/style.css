@@ -2179,6 +2179,12 @@ body .main-nav .lang-link {
 body .main-nav .lang-link:hover { background-color: var(--paper); }
 body .menu-toggle { width: 44px; height: 44px; padding: 7px; }
 body .menu-toggle span { width: 28px; height: 2px; margin: 6px 0; }
+/* Menu aberto: as duas linhas (a 8 px uma da outra) se cruzam em um X. */
+body .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
+body .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  body .menu-toggle span { transition: transform .2s ease; }
+}
 
 /* Home: hierarquia ampliada, leitura em largura editorial e a arte original. */
 body .home-shell {
