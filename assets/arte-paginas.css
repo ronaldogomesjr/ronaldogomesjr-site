@@ -9,11 +9,6 @@
 /* Sobre: o desenho fica no vazio entre o título e a foto (medido em arte-paginas.js) e não desloca o texto. */
 .about-page-hero { position: relative; isolation: isolate; }
 .arte-pagina--sobre { position: absolute; z-index: -1; inset: -16px -8px 0 0; pointer-events: none; }
-/* Só na prévia, enquanto a opção não é escolhida. */
-.arte-opcoes { position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; white-space: nowrap; }
-.arte-opcoes a { padding: 9px 14px; border-radius: 999px; color: var(--ink); text-decoration: none; }
-.arte-opcoes a[aria-current] { background: var(--ink); color: var(--paper); }
-@media (max-width: 600px) { .arte-opcoes a { padding: 9px 11px; } .arte-opcoes a:not([aria-current]) span { display: none; } }
 
 /* Contato: ao lado do título, sem ocupar espaço. */
 .arte-pagina--contato { height: 0; pointer-events: none; }

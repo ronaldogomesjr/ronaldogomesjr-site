@@ -541,11 +541,16 @@ function addPageArt(url, art, place) {
   const filePath = path.join(out, url.endsWith(".html") ? url : path.join(url, "index.html"));
   const html = fs.readFileSync(filePath, "utf8");
   const title = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || "").trim();
-  const next = place(html, art(title));
+  const next = place(html, art(title, html));
   if (next === html) console.warn(`Aviso: sem lugar para a arte em ${url}`);
   fs.writeFileSync(filePath, next
     .replace("</head>", '  <link rel="stylesheet" href="/assets/arte-paginas.css" />\n</head>')
     .replace("</body>", '<script src="/assets/arte-caracteres.js"></script>\n<script src="/assets/arte-paginas.js"></script>\n</body>'), "utf8");
+}
+// Os anos citados em uma seção da página, sem repetição e em ordem.
+function yearsIn(html, heading) {
+  const section = html.split('<article class="section-row">').find((part) => heading.test((part.match(/<h2>([\s\S]*?)<\/h2>/) || [])[1] || "")) || "";
+  return [...new Set(section.replace(/<[^>]*>/g, " ").match(/\b(?:19|20)\d\d\b/g) || [])].sort().join(",");
 }
 const beforeList = (html, art) => html.replace(/<section class="section-list/, (match) => `${art}\n  ${match}`);
 const beforeHero = (html, art) => html.replace(/<section class="page-hero/, (match) => `${art}
@@ -557,7 +562,7 @@ const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main
   const comTitulo = [["/pt/pesquisa/", "/en/research/"][i], ["/pt/orientacoes/", "/en/supervisions/"][i], ...projectFilters.map((f) => projectBase[i] + f.path[i]), ...publicationFilters.map((f) => f.url[i])];
   for (const url of comTitulo) addPageArt(url, noTitulo, beforeList);
   addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
-  addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("sobre", "rede"), (html, art) => html.replace(/<section class="page-hero about-page-hero">/, (match) => `${match}\n    ${art}`));
+  addPageArt(["/pt/sobre/", "/en/about/"][i], (title, html) => pageArt("sobre", "rede", { dados: yearsIn(html, /Formação e atuação|Education and position/) }), (html, art) => html.replace(/<section class="page-hero about-page-hero">/, (match) => `${match}\n    ${art}`));
   addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "titulo"), beforeHero);
 });
 addPageArt("404.html", () => pageArt("404", "cena", { codigo: semPreencher("404") }), afterMain);
