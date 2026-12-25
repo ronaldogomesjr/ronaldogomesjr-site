@@ -19,6 +19,19 @@ window.PublicacoesPorAno = (function () {
     return escapeHTML(nomes.join("; ")).replace(NOME, "<strong>$&</strong>");
   }
 
+  // O título leva ao trabalho, como na página inicial e nos eixos.
+  function titulo(value, url) {
+    const texto = escapeHTML(String(value || "").trim());
+    if (!url || url === "#") return texto;
+    return `<a class="title-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${texto}</a>`;
+  }
+
+  // Mesmo destino do título: fica visível, mas não se repete no teclado nem no leitor de tela.
+  function acesso(url, label, className) {
+    if (!url || url === "#") return "";
+    return `<a${className ? ` class="${className}"` : ""} href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${escapeHTML(label)}</a>`;
+  }
+
   // Os itens já chegam em ordem decrescente de ano.
   function agrupa(items, itemHTML) {
     const anos = new Map();
@@ -37,5 +50,5 @@ window.PublicacoesPorAno = (function () {
     `).join("");
   }
 
-  return { autores, agrupa };
+  return { autores, agrupa, titulo, acesso };
 })();

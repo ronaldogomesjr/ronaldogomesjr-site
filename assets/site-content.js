@@ -25,6 +25,15 @@
     return alternate ? new URL(alternate.href).pathname : '';
   }
 
+  // Página atual no menu. As listas por tipo pertencem a Publicações.
+  function currentMark(url) {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const path = canonical ? new URL(canonical.href).pathname : '';
+    if (!path || !/^\/(pt|en)\/./.test(url)) return '';
+    if (path === url) return ' aria-current="page"';
+    return path.startsWith(url) ? ' aria-current="true"' : '';
+  }
+
   document.addEventListener('DOMContentLoaded', async function () {
     const ready = document.querySelector('.main-nav');
     if (ready && ready.hasAttribute('data-pronto')) return;
@@ -53,7 +62,7 @@
           const label = String(item.label || '').trim().toUpperCase();
           const isLang = ['EN', 'PT'].includes(label);
           const url = (isLang && equivalentURL(label.toLowerCase())) || item.url || '#';
-          return `<a ${isLang ? 'class="lang-link"' : ''} href="${escapeHTML(url)}">${escapeHTML(item.label)}</a>`;
+          return `<a ${isLang ? 'class="lang-link"' : ''} href="${escapeHTML(url)}"${isLang ? '' : currentMark(url)}>${escapeHTML(item.label)}</a>`;
         }).join('\n');
       }
     } catch (error) {

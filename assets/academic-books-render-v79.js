@@ -17,11 +17,6 @@
     return `/${url.replace(/^\.\//, "")}`;
   }
 
-  function externalLink(url, label) {
-    if (!url || url === "#") return "";
-    return `<a class="academic-book-access" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
-  }
-
   function sortedVisible(items) {
     return (items || [])
       .filter((item) => item && item.tipo === "livro_academico" && item.visivel !== false)
@@ -49,6 +44,11 @@
     });
   }
 
+  function coverHTML(url, image) {
+    if (!url || url === "#") return image;
+    return `<a class="cover-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${image}</a>`;
+  }
+
   function bookHTML(item, lang) {
     const title = String(item.titulo || "").trim();
     const imageURL = normalizeImageURL(item.imagem || item.capa || item.image || item.cover);
@@ -57,11 +57,11 @@
 
     return `
       <div class="academic-book-details">
-        ${imageURL ? `<img class="academic-book-cover" src="${escapeHTML(imageURL)}" alt="${escapeHTML(imageAlt)}" loading="lazy" decoding="async">` : ""}
-        <h3 class="publication-title academic-book-title">${escapeHTML(title)}</h3>
+        ${imageURL ? coverHTML(item.link, `<img class="academic-book-cover" src="${escapeHTML(imageURL)}" alt="${escapeHTML(imageAlt)}" loading="lazy" decoding="async">`) : ""}
+        <h3 class="publication-title academic-book-title">${PublicacoesPorAno.titulo(title, item.link)}</h3>
         ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
         ${item.veiculo ? `<p class="publication-source">${escapeHTML(String(item.veiculo).trim())}</p>` : ""}
-        ${externalLink(item.link, linkLabel)}
+        ${PublicacoesPorAno.acesso(item.link, linkLabel, "academic-book-access")}
       </div>
     `;
   }

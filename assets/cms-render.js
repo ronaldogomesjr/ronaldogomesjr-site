@@ -49,13 +49,21 @@
     return `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
   }
 
-  function publicationHTML(item, lang) {
+  // Na lista com todas as publicações, cada item diz de que tipo é.
+  const KINDS = {
+    pt: { artigo: "Artigo", capitulo: "Capítulo", livro_academico: "Livro" },
+    en: { artigo: "Article", capitulo: "Book chapter", livro_academico: "Book" }
+  };
+
+  function publicationHTML(item, lang, showKind) {
+    const kind = showKind ? KINDS[lang === "en" ? "en" : "pt"][item.tipo] : "";
+    const source = [kind, String(item.veiculo || "").trim()].filter(Boolean).join(" · ");
     const label = lang === "en" ? "Access →" : "Acessar →";
     return `
-      <h3 class="publication-title">${escapeHTML(String(item.titulo || "").trim())}</h3>
+      <h3 class="publication-title">${PublicacoesPorAno.titulo(item.titulo, item.link)}</h3>
       ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
-      ${item.veiculo ? `<p class="publication-source">${escapeHTML(String(item.veiculo).trim())}</p>` : ""}
-      ${externalLink(item.link, label)}
+      ${source ? `<p class="publication-source">${escapeHTML(source)}</p>` : ""}
+      ${PublicacoesPorAno.acesso(item.link, label)}
     `;
   }
 
@@ -231,7 +239,7 @@
             return true;
           });
 
-        element.innerHTML = items.length ? PublicacoesPorAno.agrupa(items, (item) => publicationHTML(item, lang)) : emptyMessage(lang);
+        element.innerHTML = items.length ? PublicacoesPorAno.agrupa(items, (item) => publicationHTML(item, lang, !type)) : emptyMessage(lang);
       }
 
       if (kind === "projetos") {

@@ -2600,12 +2600,14 @@ body .year-items .publication-authors strong { color: var(--ink); font-weight: 7
 }
 
 /* Livros acadêmicos: capa ao lado dos dados. */
-body .year-items .academic-book-details:has(> .academic-book-cover) {
+body .year-items .academic-book-details:has(> .academic-book-cover, > .cover-link) {
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
   column-gap: 24px; justify-items: start;
 }
 body .year-items .academic-book-details > * { grid-column: 2; }
-body .year-items .academic-book-details > .academic-book-cover { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+body .year-items .academic-book-details > .academic-book-cover,
+body .year-items .academic-book-details > .cover-link { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+body .cover-link > .academic-book-cover { margin: 0; }
 body .year-items .academic-book-details > a { align-self: start; }
 
 body .project-details .project-actions a { margin-top: 0; }
@@ -2726,4 +2728,36 @@ html[data-tema="escuro"]:has(.language-page) { --language-bg: #3e2c1c; --languag
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Títulos e capas levam ao trabalho. O sublinhado aparece ao passar o cursor, como na página inicial. */
+html body .section-row a.title-link {
+  margin: 0; font: inherit; letter-spacing: inherit; color: inherit;
+  text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .3s;
+}
+html body .section-row a.title-link:hover, html body .section-row a.title-link:focus-visible { text-decoration-color: currentColor; }
+body .section-row .cover-link { display: block; margin: 0; line-height: 0; }
+body .textbook-link-card .cover-link { order: 2; width: 100%; }
+body .cover-link img { transition: box-shadow .3s; }
+body .cover-link:hover img { box-shadow: 0 8px 22px rgba(28, 41, 39, .24); }
+
+/* Página atual no menu. */
+html body .main-nav a[aria-current] { color: var(--ink); }
+html body .main-nav a[aria-current]::after { transform: scaleX(1); }
+@media (max-width: 1200px) {
+  html body .main-nav a[aria-current] { font-weight: 700; color: var(--teal); }
+}
+
+/* Publicações: filtro por tipo. */
+.publication-filter ul { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0 0 18px; padding: 0; list-style: none; }
+.publication-filter a {
+  display: inline-block; padding: 9px 0 7px; border-bottom: 2px solid transparent;
+  font-size: var(--t-apoio); color: var(--muted); text-decoration: none; transition: color .25s, border-color .25s;
+}
+.publication-filter a:hover { color: var(--teal); }
+.publication-filter a[aria-current] { color: var(--ink); border-bottom-color: var(--teal); }
+.publication-filter span { margin-left: 3px; font-size: var(--t-rodape); color: var(--muted); }
+@media (max-width: 760px) { .publication-filter ul { column-gap: 22px; margin-bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) {
+  html body .section-row a.title-link, body .cover-link img, .publication-filter a { transition: none; }
 }

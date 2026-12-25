@@ -21,7 +21,13 @@
   function accessLink(url, lang) {
     if (!url) return '';
     const label = lang === 'en' ? 'View' : 'Acessar';
-    return `<a class="supervision-access-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${label} →</a>`;
+    return `<a class="supervision-access-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${label} →</a>`;
+  }
+
+  // O título leva ao trabalho; "Acessar" continua visível, sem se repetir no teclado.
+  function titleHTML(title, url) {
+    if (!url) return escapeHTML(title);
+    return `<a class="title-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a>`;
   }
 
   async function render(element) {
@@ -71,7 +77,7 @@
                 ${years ? `<p class="supervision-years">${escapeHTML(years)}</p>` : ''}
               </div>
               <div class="supervision-work">
-                ${title ? `<p class="supervision-work-title"><strong>${escapeHTML(title)}</strong></p>` : ''}
+                ${title ? `<p class="supervision-work-title"><strong>${titleHTML(title, url)}</strong></p>` : ''}
                 ${accessLink(url, lang)}
               </div>
             </article>

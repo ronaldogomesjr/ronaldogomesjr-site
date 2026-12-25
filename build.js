@@ -438,6 +438,36 @@ for (const [ptURL, enURL] of routes) {
   }
 }
 
+// Publicações: a mesma barra de filtro na lista completa e nas listas por tipo.
+// Cada opção é um endereço próprio, e os nomes vêm dos títulos editados no painel.
+const publicationFilters = [
+  { url: ["/pt/publicacoes/", "/en/publications/"], label: ["todas", "all"] },
+  { url: ["/pt/publicacoes/artigos/", "/en/publications/journal-articles/"], id: "artigos", type: "artigo", label: ["artigos", "journal articles"] },
+  { url: ["/pt/publicacoes/capitulos/", "/en/publications/book-chapters/"], id: "capitulos", type: "capitulo", label: ["capítulos", "book chapters"] },
+  { url: ["/pt/publicacoes/livros-academicos/", "/en/publications/academic-books/"], id: "livros-academicos", type: "livro_academico", label: ["livros acadêmicos", "academic books"] }
+];
+
+function publicationCount(type) {
+  const keys = (publicationsData.items || [])
+    .filter((item) => item && item.visivel !== false && (!type || item.tipo === type))
+    .map((item) => [item.tipo, item.ano, String(item.titulo || "").trim().toLowerCase(), String(item.link || "").trim().toLowerCase()].join("|"));
+  return new Set(keys).size;
+}
+
+["pt", "en"].forEach((lang, index) => {
+  for (const current of publicationFilters) {
+    const filePath = path.join(out, current.url[index], "index.html");
+    const links = publicationFilters.map((filter) => {
+      const label = (filter.id && field(publicationPages[filter.id], "title", lang).trim()) || filter.label[index];
+      const mark = filter === current ? ' aria-current="page"' : "";
+      return `<li><a href="${filter.url[index]}"${mark}>${escapeHTML(label)} <span>${publicationCount(filter.type)}</span></a></li>`;
+    }).join("");
+    const bar = `<nav class="publication-filter" aria-label="${lang === "en" ? "Filter by type" : "Filtrar por tipo"}"><ul>${links}</ul></nav>\n  `;
+    const html = fs.readFileSync(filePath, "utf8");
+    fs.writeFileSync(filePath, html.replace(/<section class="section-list cms-list" data-cms="publicacoes"/, (match) => bar + match), "utf8");
+  }
+});
+
 // Versões clara e escura: o tema guardado entra antes da primeira pintura da página
 // e o botão fica no cabeçalho. O clique é tratado em assets/site.js.
 const themeScript = '<script>try{if(localStorage.getItem("tema")==="escuro")document.documentElement.dataset.tema="escuro";if(sessionStorage.getItem("arte-mae"))document.documentElement.classList.add("mae-chega")}catch(e){}</script>';

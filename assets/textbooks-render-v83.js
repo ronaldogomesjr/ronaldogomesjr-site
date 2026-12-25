@@ -28,7 +28,7 @@
 
     return `<div class="textbook-links-grid">${cards.map(card => {
       const thumb = card.image
-        ? `<img class="textbook-link-thumb" src="${escapeHTML(card.image)}" alt="${escapeHTML(card.label)}" loading="lazy">`
+        ? `<a class="cover-link" href="${escapeHTML(card.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img class="textbook-link-thumb" src="${escapeHTML(card.image)}" alt="${escapeHTML(card.label)}" loading="lazy"></a>`
         : "";
       return `
         <div class="textbook-link-card${thumb ? '' : ' no-thumb'}">
