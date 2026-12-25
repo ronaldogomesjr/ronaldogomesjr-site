@@ -28,3 +28,8 @@ Thumbs.db
 
 # macOS archive metadata
 __MACOSX/
+
+# Skills restored from skills-lock.json (npx skills@1.12.2 install)
+.claude/skills/design-taste-frontend/
+.claude/skills/taste-copywriting/
+.taste-skill/
