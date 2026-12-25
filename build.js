@@ -555,14 +555,14 @@ function yearsIn(html, heading) {
 }
 // O campo da palavra em base64, em Sobre. Fica oculto sem JavaScript, e o texto digitado não sai da página.
 const wordField = (i) => {
-  const [label, example, privacy, repeated, padding] = [
-    ["Escreva uma palavra e veja como ela fica em base64", "ex.: língua", "O texto fica só no seu navegador.", "As letras mais claras saem de um ponto já usado.", "O sinal = só completa o tamanho do código e não é um dos 64 caracteres."],
-    ["Type a word and see it in base64", "e.g. língua", "The text stays in your browser.", "Lighter letters come from a dot already in use.", "The = sign only pads the code and is not one of the 64 characters."]
+  const [label, example, note] = [
+    ["Escreva uma palavra e veja como ela fica em base64", "ex.: língua", "O texto fica só no seu navegador. No código, as letras mais claras são repetições, e o sinal = só completa o tamanho."],
+    ["Type a word and see it in base64", "e.g. língua", "The text stays in your browser. In the code, lighter letters are repeats, and the = sign only fills the length."]
   ][i];
   return `<div class="palavra-base64" hidden>
           <label for="palavra-base64">${label}</label>
           <div class="palavra-base64__linha"><input id="palavra-base64" type="text" maxlength="24" placeholder="${example}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /><output for="palavra-base64"></output></div>
-          <p>${privacy} <span data-repete hidden>${repeated}</span> <span data-igual hidden>${padding}</span></p>
+          <p>${note}</p>
         </div>`;
 };
 const beforeList = (html, art) => html.replace(/<section class="section-list/, (match) => `${art}\n  ${match}`);

@@ -16,7 +16,7 @@
 
 /* O campo da palavra, no fim do texto de "Concepção visual". */
 .palavra-base64 { display: grid; gap: 8px; margin-top: 22px; }
-.palavra-base64[hidden], .palavra-base64 [hidden] { display: none; }
+.palavra-base64[hidden] { display: none; }
 .palavra-base64 label { color: var(--ink); font-size: var(--t-apoio); }
 .palavra-base64__linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; }
 .palavra-base64 input {
@@ -25,7 +25,8 @@
 }
 .palavra-base64 input::placeholder { color: var(--muted); opacity: 1; }
 .palavra-base64 input:focus-visible { border-bottom-color: transparent; outline: 2px solid var(--ink); outline-offset: 3px; }
-.palavra-base64 output { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-size: var(--t-obra); font-weight: 600; }
+.palavra-base64 output { min-width: 0; min-height: 1.5em; overflow-wrap: anywhere; color: var(--ink); font-size: var(--t-obra); font-weight: 600; }
+@media (max-width: 760px) { .palavra-base64 output { flex-basis: 100%; } }
 html body .section-row .palavra-base64 p { margin: 0; color: var(--muted); font-size: var(--t-rodape); }
 
 /* Contato: ao lado do título, sem ocupar espaço. */

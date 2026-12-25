@@ -261,8 +261,8 @@
 
     const campo = cena.escreve && document.querySelector('.palavra-base64');
     if (campo) {
-      const entrada = campo.querySelector('input'), saida = campo.querySelector('output'), nota = campo.querySelector('[data-igual]'), repete = campo.querySelector('[data-repete]'); campo.hidden = false;
-      const escreve = () => { const texto = entrada.value.trim(), codigo = texto && emBase64(texto); saida.textContent = codigo; nota.hidden = !codigo.includes('='); repete.hidden = !/([^=]).*\1/.test(codigo); cena.escreve(texto, g); if (pausado) { cena.avanca(Infinity); desenha(); } else anda(); };
+      const entrada = campo.querySelector('input'), saida = campo.querySelector('output'); campo.hidden = false;
+      const escreve = () => { const texto = entrada.value.trim(), codigo = texto && emBase64(texto); saida.textContent = codigo; cena.escreve(texto, g); if (pausado) { cena.avanca(Infinity); desenha(); } else anda(); };
       entrada.addEventListener('input', escreve); addEventListener('pageshow', escreve); // ao voltar, o navegador pode devolver o texto ao campo
     }
     if (continua) {
