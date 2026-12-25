@@ -84,6 +84,8 @@
     ["titulo", "text", "Título"],
     ["autores", "text", "Autores"],
     ["veiculo", "text", "Veículo / periódico / livro / editora"],
+    ["detalhes", "text", "Volume, número e páginas (ex.: v. 18, n. 1, p. 57–78)"],
+    ["doi", "text", "DOI (ex.: 10.1590/1984-6398201812398)"],
     ["link", "text", "Hiperlink externo"],
     ["visivel", "checkbox", "Visível no site"],
     ["destaque", "checkbox", "Destaque"],
@@ -97,6 +99,8 @@
     ["titulo", "text", "Título"],
     ["autores", "text", "Autores"],
     ["veiculo", "text", "Editora / informações editoriais"],
+    ["detalhes", "text", "Volume, número e páginas (ex.: v. 18, n. 1, p. 57–78)"],
+    ["doi", "text", "DOI (ex.: 10.1590/1984-6398201812398)"],
     ["link", "text", "Hiperlink externo"],
     ["imagem", "image-upload", "Capa do livro"],
     ["visivel", "checkbox", "Visível no site"],
@@ -448,7 +452,7 @@
       meta: item => ["artigo", item.ano].filter(Boolean).join(" · "),
       fields: publicationFields,
       sortRecent: true,
-      blank: { tipo: "artigo", ano: "", titulo: "", autores: "", veiculo: "", link: "#", visivel: true, destaque: false, ordem: 0 }
+      blank: { tipo: "artigo", ano: "", titulo: "", autores: "", veiculo: "", detalhes: "", doi: "", link: "#", visivel: true, destaque: false, ordem: 0 }
     },
     "capitulos": {
       mode: "filtered-list",
@@ -459,7 +463,7 @@
       meta: item => ["capítulo", item.ano].filter(Boolean).join(" · "),
       fields: publicationFields,
       sortRecent: true,
-      blank: { tipo: "capitulo", ano: "", titulo: "", autores: "", veiculo: "", link: "#", visivel: true, destaque: false, ordem: 0 }
+      blank: { tipo: "capitulo", ano: "", titulo: "", autores: "", veiculo: "", detalhes: "", doi: "", link: "#", visivel: true, destaque: false, ordem: 0 }
     },
     "livros-academicos": {
       mode: "filtered-list",
@@ -470,7 +474,7 @@
       meta: item => ["livro acadêmico", item.ano].filter(Boolean).join(" · "),
       fields: academicBookFields,
       sortRecent: true,
-      blank: { tipo: "livro_academico", ano: "", titulo: "", autores: "", veiculo: "", link: "#", imagem: "", visivel: true, destaque: false, ordem: 0 }
+      blank: { tipo: "livro_academico", ano: "", titulo: "", autores: "", veiculo: "", detalhes: "", doi: "", link: "#", imagem: "", visivel: true, destaque: false, ordem: 0 }
     },
     "projetos": {
       mode: "list",

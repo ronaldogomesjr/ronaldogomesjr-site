@@ -57,12 +57,11 @@
 
   function publicationHTML(item, lang, showKind) {
     const kind = showKind ? KINDS[lang === "en" ? "en" : "pt"][item.tipo] : "";
-    const source = [kind, String(item.veiculo || "").trim()].filter(Boolean).join(" · ");
     const label = lang === "en" ? "Access →" : "Acessar →";
     return `
       <h3 class="publication-title">${PublicacoesPorAno.titulo(item.titulo, item.link)}</h3>
       ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
-      ${source ? `<p class="publication-source">${escapeHTML(source)}</p>` : ""}
+      ${PublicacoesPorAno.fonte(item, lang, kind)}
       ${PublicacoesPorAno.acesso(item.link, label)}
     `;
   }

@@ -60,7 +60,7 @@
         ${imageURL ? coverHTML(item.link, `<img class="academic-book-cover" src="${escapeHTML(imageURL)}" alt="${escapeHTML(imageAlt)}" loading="lazy" decoding="async">`) : ""}
         <h3 class="publication-title academic-book-title">${PublicacoesPorAno.titulo(title, item.link)}</h3>
         ${item.autores ? `<p class="publication-authors">${PublicacoesPorAno.autores(item.autores)}</p>` : ""}
-        ${item.veiculo ? `<p class="publication-source">${escapeHTML(String(item.veiculo).trim())}</p>` : ""}
+        ${PublicacoesPorAno.fonte(item, lang)}
         ${PublicacoesPorAno.acesso(item.link, linkLabel, "academic-book-access")}
       </div>
     `;

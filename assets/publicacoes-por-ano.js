@@ -32,6 +32,20 @@ window.PublicacoesPorAno = (function () {
     return `<a${className ? ` class="${className}"` : ""} href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${escapeHTML(label)}</a>`;
   }
 
+  // Periódico ou livro, com volume, número, páginas e DOI quando preenchidos no painel.
+  function fonte(item, lang, tipo) {
+    const detalhes = String(item.detalhes || "").trim();
+    const local = lang !== "en" ? detalhes : detalhes
+      .replace(/\bv\. /g, "vol. ").replace(/\bn\. /g, "no. ").replace(/\bp\. (?=\d+[–-]\d)/g, "pp. ");
+    const veiculo = [String(item.veiculo || "").trim(), local].filter(Boolean).join(", ");
+    const doi = String(item.doi || "").trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
+    const partes = [tipo, veiculo].filter(Boolean).map(escapeHTML);
+    if (/^10\.\d{4,}\/\S+$/.test(doi)) {
+      partes.push(`<a class="publication-doi" href="https://doi.org/${escapeHTML(encodeURI(doi))}" target="_blank" rel="noopener noreferrer">DOI ${escapeHTML(doi)}</a>`);
+    }
+    return partes.length ? `<p class="publication-source">${partes.join(" · ")}</p>` : "";
+  }
+
   // Os itens já chegam em ordem decrescente de ano.
   function agrupa(items, itemHTML) {
     const anos = new Map();
@@ -50,5 +64,5 @@ window.PublicacoesPorAno = (function () {
     `).join("");
   }
 
-  return { autores, agrupa, titulo, acesso };
+  return { autores, agrupa, titulo, acesso, fonte };
 })();

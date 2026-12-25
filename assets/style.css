@@ -2845,3 +2845,14 @@ html body .site-footer { gap: 4px 12px; }
 body .site-footer .footer-link.has-icon:hover { color: var(--ink); }
 body .site-footer .footer-link:focus-visible { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .footer-link.has-icon .footer-name { transition: none; } }
+
+/* Publicações: DOI na linha da fonte, com a mesma cor do texto. */
+html body .publication-details .publication-source .publication-doi,
+html body .academic-book-details .publication-source .publication-doi {
+  display: inline; padding: 0; border: 0;
+  font: inherit; letter-spacing: inherit; color: inherit;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+html body .publication-details .publication-source .publication-doi:hover,
+html body .academic-book-details .publication-source .publication-doi:hover { color: var(--ink); }
