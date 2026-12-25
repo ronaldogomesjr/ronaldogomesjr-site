@@ -371,7 +371,11 @@ const routes = [
   ["/pt/educacao-linguistica/", "/en/language-education/"]
 ];
 
-const homeData = readJSON(path.join(root, "content", "home.json"), {});
+// Descrição da página inicial para buscadores e compartilhamento; não aparece na página.
+const homeDescription = {
+  pt: "Pesquisa na interseção entre design, tecnologias digitais e educação linguística. Publicações, projetos, materiais didáticos e processos em construção.",
+  en: "Research at the intersection of design, digital technologies, and language education. Publications, projects, teaching materials, and works in progress."
+};
 
 function headTags(html, url, ptURL, enURL, lang) {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "Ronaldo Gomes Jr.";
@@ -431,8 +435,7 @@ for (const [ptURL, enURL] of routes) {
 
     let html = fs.readFileSync(filePath, "utf8");
     if (url === `/${lang}/`) {
-      const intro = homeData[lang] && Array.isArray(homeData[lang].intro) ? homeData[lang].intro[0] : "";
-      html = updateMeta(html, { [`meta_description_${lang}`]: summarize(intro) }, lang);
+      html = updateMeta(html, { [`meta_description_${lang}`]: homeDescription[lang] }, lang);
       html = replaceElementContent(html, "data-home-recent", recentWorksHTML(lang).replaceAll("$", "$$$$"));
     }
     html = html.replace(
