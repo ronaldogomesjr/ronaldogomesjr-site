@@ -2781,3 +2781,6 @@ body .keyword:hover::after, body .keyword:focus-visible::after { transform: tran
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 .home-recent .home-recent-heading a:hover, .home-recent .home-recent-heading a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+
+/* Orientações: o texto de abertura e a lista dividem uma só linha. */
+body [data-page-sections]:has(+ .supervision-list) .section-row:last-child { border-bottom: 0; }
