@@ -352,7 +352,7 @@ const shareImages = {
   "/pt/tecnologia-digital/": "tecnologia-digital",
   "/pt/educacao-linguistica/": "educacao-linguistica"
 };
-const shareImage = (ptURL) => `${siteURL}/assets/compartilhar-${shareImages[ptURL] || "inicio"}.png`;
+const shareImage = (ptURL) => `${siteURL}/assets/compartilhar-${shareImages[ptURL] || "inicio"}-2.png`; // imagem nova pede nome novo: as redes guardam a antiga
 
 const routes = [
   ["/pt/", "/en/"],
