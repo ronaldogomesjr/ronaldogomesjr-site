@@ -529,8 +529,8 @@ function themeButton(lang) {
   return `<button type="button" class="theme-toggle" aria-pressed="false" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z"/></svg></button>\n  `;
 }
 
-// Artes das páginas internas (assets/arte-paginas.js): os 64 pontos da base64, sobre o fio que já divide cada uma.
-// O código vem do título de cada página, editado no painel.
+// Artes das páginas internas (assets/arte-paginas.js): os 64 pontos da base64, com um desenho pequeno ligado a cada uma.
+// Em Publicações, o código vem do título de cada página, editado no painel.
 const semPreencher = (text) => Buffer.from(text, "utf8").toString("base64").replace(/=+$/, "");
 function pageArt(cena, forma, { codigo = "", dados = "" } = {}) {
   return `<div class="arte-pagina arte-pagina--${forma} arte-pagina--${cena}" aria-hidden="true"><canvas data-pagina="${cena}" data-codigo="${codigo}" data-dados="${escapeHTML(dados)}"></canvas></div>`
@@ -547,15 +547,16 @@ function addPageArt(url, art, place) {
     .replace("</head>", '  <link rel="stylesheet" href="/assets/arte-paginas.css" />\n</head>')
     .replace("</body>", '<script src="/assets/arte-caracteres.js"></script>\n<script src="/assets/arte-paginas.js"></script>\n</body>'), "utf8");
 }
-const beforeList = (html, art) => html.replace(/<section class="section-list/, (match) => `${art}\n  ${match}`);
+const beforeHero = (html, art) => html.replace(/<section class="page-hero/, (match) => `${art}\n  ${match}`);
 const afterHero = (html, art) => html.replace(/<\/section>/, (match) => `${match}\n  ${art}`);
 const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main>`);
 
 ["pt", "en"].forEach((lang, i) => {
-  const noTitulo = (title) => pageArt("titulo", "regua", { codigo: semPreencher(title) });
-  const comTitulo = [["/pt/pesquisa/", "/en/research/"][i], ["/pt/orientacoes/", "/en/supervisions/"][i], ...projectFilters.map((f) => projectBase[i] + f.path[i]), ...publicationFilters.map((f) => f.url[i])];
-  for (const url of comTitulo) addPageArt(url, noTitulo, beforeList);
-  addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
+  addPageArt(["/pt/pesquisa/", "/en/research/"][i], () => pageArt("pesquisa", "titulo"), beforeHero);
+  addPageArt(["/pt/orientacoes/", "/en/supervisions/"][i], () => pageArt("orientacoes", "titulo"), beforeHero);
+  for (const filter of projectFilters) addPageArt(projectBase[i] + filter.path[i], () => pageArt("projetos", "titulo", { dados: String(projectCount()) }), beforeHero);
+  for (const filter of publicationFilters) addPageArt(filter.url[i], (title) => pageArt("publicacoes", "titulo", { codigo: semPreencher(title) }), beforeHero);
+  addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "titulo", { dados: "12345,6789,0" }), beforeHero);
   addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("sobre", "regua"), (html, art) => html.replace(/<article class="section-row">\s*<h2>(?:Concepção visual|Visual concept)<\/h2>/, (match) => `${art}\n    ${match}`));
   addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "cena"), afterHero);
 });

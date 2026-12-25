@@ -6,6 +6,12 @@
 .arte-pagina--regua { height: 0; z-index: 1; pointer-events: none; }
 .arte-pagina--regua canvas { position: absolute; left: 0; top: -17px; height: 36px; }
 
+/* Páginas de conteúdo: ao lado do título, em um espaço que já está vazio; não desloca o texto. */
+.arte-pagina--titulo { height: 0; z-index: 1; pointer-events: none; }
+.arte-pagina--titulo canvas { position: absolute; right: 0; top: -10px; width: 106px; height: 46px; }
+@media (min-width: 761px) { .arte-pagina--titulo canvas { top: -18px; width: 168px; height: 70px; } }
+@media (min-width: 1201px) { .arte-pagina--titulo canvas { top: -14px; width: 300px; height: 124px; } }
+
 /* Contato: ao lado do título, onde o computador deixa espaço; abaixo do texto, em telas menores. */
 .arte-pagina--contato { height: 92px; margin: 22px 0 12px; pointer-events: none; }
 @media (min-width: 1201px) {

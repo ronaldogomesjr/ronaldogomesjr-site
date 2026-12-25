@@ -1,10 +1,12 @@
 /*
   Artes das páginas internas: os mesmos 64 pontos da base64, em escala menor que a das artes dos eixos.
-  Nas páginas de conteúdo, só pontos pequenos sobre o fio que já existe, em ordem: A a Z, a a z, 0 a 9, + e /.
-  Alguns se abrem em caractere uma vez, por menos de cinco segundos, e depois tudo fica parado.
-    titulo         os caracteres do título da página, codificado em base64
-    livros         os dez algarismos, um para cada volume
-    sobre          o primeiro e o último de cada conjunto: A, Z, a, z, 0, 9, + e /
+  Nas páginas de conteúdo, um desenho pequeno ao lado do título, ligado ao que a página traz. Ele se forma uma vez, em menos de cinco segundos, e fica parado.
+    pesquisa       três linhas que se encontram em um ponto
+    projetos       um contorno que ainda não se fechou
+    orientacoes    dois percursos lado a lado; um deles segue sozinho
+    publicacoes    linhas de um parágrafo; os caracteres do título, em base64, se abrem um a um
+    livros         dez lombadas, uma por volume, com os dez algarismos
+    sobre          só os pontos em ordem, no fio que antecede "Concepção visual"
     contato        dois grupos de pontos e a linha que se forma entre eles
     404            os três algarismos do erro e os quatro caracteres em que a base64 os transforma; tem botão de pausa
   Uso: <canvas data-pagina="..." data-codigo="..." data-dados="...">, montado em build.js.
@@ -44,20 +46,67 @@
     let melhor = -1, fica; for (let v = 0; v < 14; v++) { const p = em(acaso(k * 3 + v * 17 + 5) * TAU, Math.sqrt(acaso(k * 7 + v * 11 + 9))), d = Math.min(9, ...postos.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]))); if (d > melhor) { melhor = d; fica = p; } }
     return fica;
   }
+
+  // Uma curva que passa por todos os pontos de V; u vai de 0 a 1.
+  function curva(V, u) {
+    const n = limita(u) * (V.length - 1), i = Math.min(V.length - 2, Math.floor(n)), q = n - i, p = (o) => V[limita(i + o, 0, V.length - 1)];
+    return [0, 1].map((e) => { const [a, b, d, f] = [p(-1)[e], p(0)[e], p(1)[e], p(2)[e]]; return b + .5 * q * (d - a + q * (2 * a - 5 * b + 4 * d - f + q * (3 * (b - d) + f - a))); });
+  }
+  function trilha(c, g, em, de, ate, cor) {
+    if (ate <= de) return; risco(c, g, .55, 1.1); if (cor) { c.strokeStyle = cor; c.globalAlpha = .65; }
+    traco(c, Array.from({ length: 60 }, (_, i) => { const p = em(mistura(de, ate, i / 59)); return [p[0] * g.w, p[1] * g.h]; })); c.globalAlpha = 1;
+  }
+  // Os pontos chegam de perto, um após o outro, e o traço os acompanha; depois tudo fica parado.
+  const chegada = ({ onde, quando, traca }) => ({
+    fim: 4.4, pequeno: true,
+    pos(k, t, g) { const [x, y] = onde(k), solto = 1 - suave((t - .3 - quando(k) * 2) / 1.7); return [x * g.w + (acaso(k + 71) - .5) * g.w * .12 * solto, y * g.h + (acaso(k + 172) - .5) * g.h * .34 * solto]; },
+    linhas(c, P, t, g) { traca(c, g, limita((t - 1.5) / 2.4)); }
+  });
+
   const CENAS = {
-    // Os 64 caracteres em ordem, sobre o fio que já divide a página.
-    titulo({ codigo }) {
-      const l = leitura(codigo);
-      return { ...l, ponto: .5, pos: (k, t, g) => [mistura(-.5, .5, (CARACTERES[k] + .5) / N) * g.w, 0] };
+    // Pesquisa: três linhas, cada uma na cor de um eixo, que se encontram em um ponto.
+    pesquisa() {
+      const M = [.1, -.02], ramos = [[[-.4, -.4], .14], [[-.16, .47], .16], [[.47, .16], .2]].map(([de, arco]) => arqueado(de, M, arco)), encontro = N - 2, vez = [0, 0, 0], total = [22, 21, 20];
+      const lugar = TIPOS.map((_, k) => (k === encontro ? null : [k % 3, vez[k % 3]++]));
+      const u = (k) => (lugar[k] ? lugar[k][1] / total[lugar[k][0]] : 1);
+      return chegada({ onde: (k) => (lugar[k] ? ramos[lugar[k][0]](u(k)) : M), quando: u, traca(c, g, p) { ramos.forEach((r, f) => trilha(c, g, r, 0, p, g.cor.eixos[f])); } });
     },
-    livros({ dados, codigo }) {
-      // Volumes de cada coleção, na ordem da página: "12345,6789,0".
-      const grupos = (dados || '').split(','), todos = grupos.join(''), vez = {}; // em telas estreitas, um de cada vez
-      grupos.forEach((grupo, n) => [...grupo].forEach((x, i) => { vez[x] = .5 + n * 1.35 + i * .13; }));
-      return { ...CENAS.titulo({ codigo }), fim: 4.8, letra: (k, t, g) => { const s = vez[GLIFOS[k].nome]; if (s === undefined) return 0; return g.w / N < 15 ? janela(t - .5 - todos.indexOf(GLIFOS[k].nome) * .4, .5, .16) : janela(t - s, 1.25); } };
+    // Projetos: um contorno com um lado para cada projeto em andamento; o último lado ainda não se fechou, e alguns pontos estão a caminho.
+    projetos({ dados }) {
+      const L = limita(Number(dados) || 5, 3, 9), V = Array.from({ length: L + 1 }, (_, i) => { const a = -.5 + i / L * TAU, r = i % L ? 1 + (acaso(i + 2) - .5) * .16 : 1; return [.2 + Math.cos(a) * .235 * r, .03 + Math.sin(a) * .46 * r]; });
+      const contorno = (u) => { const n = limita(u) * (L - .62), i = Math.min(L - 1, Math.floor(n)); return [0, 1].map((e) => mistura(V[i][e], V[i + 1][e], n - i)); };
+      const A = contorno(1), B = V[L], SOLTOS = [[.3, .02, -.13], [.52, .045, .02], [.66, .015, -.2], [.86, .075, -.1]].map(([u, x, y]) => [mistura(A[0], B[0], u) + x, mistura(A[1], B[1], u) + y]);
+      const ks = EM_ORDEM.slice().sort((a, b) => acaso(a + 3) - acaso(b + 3)), n = N - SOLTOS.length, i = ks.map((_, k) => ks.indexOf(k));
+      return chegada({ onde: (k) => (i[k] < n ? contorno(i[k] / (n - 1)) : SOLTOS[i[k] - n]), quando: (k) => Math.min(1, i[k] / n), traca(c, g, p) { if (p <= 0) return; risco(c, g, .55, 1.1); traco(c, Array.from({ length: 90 }, (_, q) => { const z = contorno(q / 89 * p); return [z[0] * g.w, z[1] * g.h]; })); } });
+    },
+    // Orientações: dois percursos lado a lado; um deles termina, e o outro segue sozinho.
+    orientacoes() {
+      const longo = (u) => curva([[-.48, .4], [-.24, .3], [0, .2], [.2, -.04], [.34, -.28], [.48, -.42]], u), curto = (u) => curva([[-.48, .14], [-.25, .06], [-.02, -.06], [.12, -.2]], u);
+      const ks = EM_ORDEM.slice().sort((a, b) => acaso(a + 5) - acaso(b + 5)), n = 40, i = ks.map((_, k) => ks.indexOf(k));
+      return chegada({ onde: (k) => (i[k] < n ? longo(i[k] / (n - 1)) : curto((i[k] - n) / (N - n - 1))), quando: (k) => (i[k] < n ? i[k] / n : (i[k] - n) / (N - n) * .62), traca(c, g, p) { trilha(c, g, longo, 0, p); trilha(c, g, curto, 0, Math.min(1, p / .62)); } });
+    },
+    // Publicações: os 64 caracteres em ordem, em linhas de texto; os do título, codificado em base64, se abrem um a um.
+    publicacoes({ codigo }) {
+      const LINHAS = [15, 14, 15, 13, 7], l = leitura(codigo);
+      return { ...l, pequeno: true, letra: (k, t, g) => (g.w > 200 ? l.letra(k, t) : 0), pos(k, t, g) { let i = CARACTERES[k], f = 0; while (i >= LINHAS[f]) i -= LINHAS[f++]; return [((i + .5) / 15 - .5) * g.w * .9 + g.w * .04, (f - 2) * g.h * .2]; } };
+    },
+    // Livros didáticos: dez lombadas, uma por volume, reunidas por coleção; os dez algarismos se abrem na ordem dos anos.
+    livros({ dados }) {
+      const grupos = dados.split(','), T = grupos.join('').length, passo = .072, lombadas = [];
+      grupos.forEach((grupo, n) => [...grupo].forEach((x) => { const i = lombadas.length, so = grupo.length === 1; lombadas.push({ x: .47 - (T - i - .5) * passo - (so ? .066 : .055) + (n === 0 ? -.012 : 0), alto: [.74, .84, .7][n % 3], tomba: so ? -.2 : 0, k: doNome(x), n }); }));
+      const outros = EM_ORDEM.filter((k) => !lombadas.some((b) => b.k === k)), lugar = {}, q = lombadas.map((_, i) => Math.floor(outros.length / T) + (i < outros.length % T ? 1 : 0));
+      lombadas.forEach((b, i) => { lugar[b.k] = [i, .15]; outros.splice(0, q[i]).forEach((k, m) => { lugar[k] = [i, .88 - m * .095]; }); });
+      // Ponto da lombada: d para os lados, u da base ao topo. A que está só se apoia nas outras.
+      const em = (b, d, u, g) => { const l = passo * .42 * g.w, h = b.alto * g.h, a = b.tomba, X = d * l + l, Y = -u * h; return [b.x * g.w - l + X * Math.cos(a) - Y * Math.sin(a) + (a ? h * Math.sin(-a) + l * .2 : 0), .47 * g.h + X * Math.sin(a) + Y * Math.cos(a)]; };
+      return {
+        fim: 4.7, pequeno: true, ponto: .74,
+        pos: (k, t, g) => em(lombadas[lugar[k][0]], 0, lugar[k][1], g),
+        letra: (k, t, g) => { const i = lombadas.findIndex((b) => b.k === k); return i < 0 || g.w < 200 ? 0 : janela(t - .5 - i * .2 - lombadas[i].n * .3, 1.5); },
+        linhas(c, P, t, g) { for (const b of lombadas) { c.strokeStyle = g.cor.eixos[b.n % 3]; c.globalAlpha = .6; c.lineWidth = 1.1; traco(c, [[-1, 0], [-1, 1], [1, 1], [1, 0], [-1, 0]].map(([d, u]) => em(b, d, u, g))); } c.globalAlpha = 1; }
+      };
     },
     // No fio que antecede "Concepção visual", onde o texto fala dos 64 caracteres, abrem-se os que limitam cada conjunto.
-    sobre: () => ({ ...CENAS.titulo({ codigo: '' }), fim: 4.8, letra: (k, t) => { const n = 'AZaz09+/'.indexOf(GLIFOS[k].nome); return n < 0 ? 0 : janela(t - .5 - n * .5, .72); } }),
+    sobre: () => ({ fim: 4.8, ponto: .5, pos: (k, t, g) => [mistura(-.5, .5, (CARACTERES[k] + .5) / N) * g.w, 0], letra: (k, t) => { const n = 'AZaz09+/'.indexOf(GLIFOS[k].nome); return n < 0 ? 0 : janela(t - .5 - n * .5, .72); } }),
     // Dois grupos separados, de tamanhos diferentes, e uma linha tênue que se forma entre eles.
     contato() {
       const LADOS = [{ n: 38, x: -.3, y: .03, rx: .19, ry: .38 }, { n: 26, x: .345, y: -.1, rx: .145, ry: .31 }], casa = [], lado = [], postos = [[], []];
@@ -110,13 +159,13 @@
     function desenha() {
       if (!g.w) return;
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tela.width, tela.height); c.setTransform(g.d, 0, 0, g.d, tela.width / 2, tela.height / 2); c.lineCap = c.lineJoin = 'round';
-      const z = limita(Math.min(g.w / 560, 1.1), .62) * cena.ponto, P = TIPOS.map((_, k) => cena.pos(k, t, g)), corpo = 20 * limita(g.w / 600, .8, 1.05);
+      const z = cena.pequeno ? Math.max(.27, g.w / 300 * .46) * (cena.ponto || 1) : limita(Math.min(g.w / 560, 1.1), .62) * cena.ponto, P = TIPOS.map((_, k) => cena.pos(k, t, g)), corpo = 20 * limita(g.w / 600, .8, 1.05);
       if (cena.linhas) cena.linhas(c, P, t, g);
       const us = TIPOS.map((_, k) => (cena.letra ? cena.letra(k, t, g) : 0));
       TIPOS.map((_, k) => k).sort((a, b) => us[a] - us[b]).forEach((k) => { // as letras por cima
         const u = us[k], [x, y] = P[k], r = TAMANHOS[k] * z, glifo = GLIFOS[k];
         c.globalAlpha = 1; c.fillStyle = g.cor.fundo; c.beginPath(); c.arc(x, y, mistura(r, Math.max(r, glifo.meia * corpo + 2), u), 0, TAU); c.fill();
-        c.fillStyle = c.strokeStyle = g.cor.eixos[k % 3]; c.lineWidth = Math.max(1, 1.8 * z);
+        c.fillStyle = c.strokeStyle = g.cor.eixos[k % 3]; c.lineWidth = Math.max(cena.pequeno ? .8 : 1, 1.8 * z);
         const R = r * suave(1 - u * 1.4);
         if (R > .3) {
           c.beginPath(); c.arc(x, y, R, 0, TAU); if (TIPOS[k] === ALGARISMO) c.stroke(); else c.fill();
@@ -132,7 +181,12 @@
       desenha(); if (andando) quadro = requestAnimationFrame(passo);
     }
     const anda = () => { if (!quadro && visivel) { antes = performance.now(); quadro = requestAnimationFrame(passo); } };
-    new ResizeObserver(() => { const r = tela.getBoundingClientRect(); if (!r.width) return; g.d = Math.min(devicePixelRatio || 1, 2); g.w = r.width; g.h = r.height; tela.width = Math.round(r.width * g.d); tela.height = Math.round(r.height * g.d); desenha(); }).observe(tela);
+    const cabe = () => { // em telas estreitas, um título longo não deixa espaço para o desenho
+      const h1 = cena.pequeno && document.querySelector('h1'); if (!h1) return; const a = document.createRange(); a.selectNodeContents(h1); const r = tela.getBoundingClientRect();
+      tela.style.visibility = [...a.getClientRects()].some((q) => q.right > r.left - 14 && q.bottom > r.top && q.top < r.bottom) ? 'hidden' : '';
+    };
+    document.fonts.ready.then(cabe);
+    new ResizeObserver(() => { const r = tela.getBoundingClientRect(); if (!r.width) return; cabe(); g.d = Math.min(devicePixelRatio || 1, 2); g.w = r.width; g.h = r.height; tela.width = Math.round(r.width * g.d); tela.height = Math.round(r.height * g.d); desenha(); }).observe(tela);
     new IntersectionObserver((e) => { visivel = e.at(-1).isIntersecting; anda(); }, { threshold: [0, .6] }).observe(tela);
     document.addEventListener('tema', () => { g.cor = paleta(); desenha(); });
 
