@@ -6,7 +6,7 @@
       "titulo": "Metáforas Online: As Conceitualizações de Aprendizes Universitários de Inglês sobre Aprendizagem à Distância",
       "autores": "Ronaldo Corrêa GOMES JÚNIOR",
       "veiculo": "Revista Escrita (PUC-RJ)",
-      "detalhes": "v. 2012, n. 15",
+      "detalhes": "v. 2012, n. 15, p. 1–18",
       "doi": "10.17771/PUCRio.escrita.20855",
       "link": "https://www.maxwell.vrac.puc-rio.br/rev_escrita.php?strSecao=fasciculo&fas=28939&NrSecao=X3&secao=ARTIGOS&nrseqcon=20855",
       "visivel": true,
@@ -17,7 +17,7 @@
       "tipo": "capitulo",
       "ano": "2016",
       "titulo": "Tecnologias digitais na aula de inglês",
-      "autores": "Ronaldo Corrêa GOMES JÚNIOR",
+      "autores": "Ronaldo Corrêa GOMES JÚNIOR, Luciana de Oliveira SILVA",
       "veiculo": "Alex CUNHA, Laura Stella MICCOLI (Orgs.). Faça a diferença: ensinar línguas estrangeiras na educação básica. São Paulo: Parábola Editorial",
       "detalhes": "",
       "doi": "",
@@ -172,7 +172,7 @@
     },
     {
       "tipo": "artigo",
-      "ano": "2020",
+      "ano": "2019",
       "titulo": "Digital Tools for the Development of Oral Skills in English",
       "autores": "Vera Lúcia Menezes de Oliveira e PAIVA, Ronaldo Corrêa GOMES JÚNIOR",
       "veiculo": "Iranian Distance Education",
@@ -255,7 +255,7 @@
       "titulo": "Aprender inglês na escola pública: uma questão de metáfora",
       "autores": "Ronaldo Corrêa GOMES JÚNIOR",
       "veiculo": "Shirlene Bemfica de OLIVEIRA, Vanderlice SÓL (Orgs.) Multiletramentos no ensino de inglês: experiências da escola regular contemporânea. Ouro Preto: Instituto Federal de Minas Gerais",
-      "detalhes": "",
+      "detalhes": "p. 71–88",
       "doi": "",
       "link": "https://www.repositorio.ufop.br/items/73244068-8977-45e9-bf72-393dba1d2fa4",
       "visivel": true,
@@ -446,7 +446,7 @@
       "titulo": "Do acesso à agência: justiça sociotécnica e percepções docentes sobre IA generativa na educação linguística",
       "autores": "Ronaldo Corrêa GOMES JÚNIOR; Carlos Henrique Rodrigues VALADARES",
       "veiculo": "Veredas: Revista de Estudos Linguísticos",
-      "detalhes": "v. 30, n. 2",
+      "detalhes": "v. 30, n. 2, p. 1–23",
       "doi": "10.34019/1982-2243.2026.v30.53099",
       "link": "https://periodicos.ufjf.br/index.php/veredas/article/view/53099",
       "visivel": true,
@@ -467,6 +467,32 @@
       "destaque": false,
       "ordem": 1796990042987,
       "eixo_linguistica": true
+    },
+    {
+      "tipo": "artigo",
+      "ano": "2017",
+      "titulo": "Emoções no desenvolvimento de habilidades orais com tecnologias digitais",
+      "autores": "Rodrigo Camargo ARAGÃO, Vera Lúcia Menezes de Oliveira e PAIVA, Ronaldo Corrêa GOMES JÚNIOR",
+      "veiculo": "Calidoscópio (Unisinos)",
+      "detalhes": "v. 15, n. 3, p. 557–566",
+      "doi": "10.4013/cld.2017.153.14",
+      "link": "https://www.revistas.unisinos.br/index.php/calidoscopio/article/view/cld.2017.153.14",
+      "visivel": true,
+      "destaque": false,
+      "ordem": 1783723453773
+    },
+    {
+      "tipo": "capitulo",
+      "ano": "2024",
+      "titulo": "Visual Law e acesso à justiça: um estudo sobre a efetividade do design para a comunicação",
+      "autores": "Ronaldo Corrêa GOMES JÚNIOR, Rosana Cardoso GONDIM",
+      "veiculo": "Adriana Goulart de Sena ORSINI, Cibele Aimée de SOUZA, Iara Duque SOARES (Orgs.). Temas Transversais do Acesso à Justiça: uma abordagem pela via dos direitos. São Paulo: Editora Dialética",
+      "detalhes": "",
+      "doi": "",
+      "link": "https://doi.org/10.48021/978-65-270-3516-9",
+      "visivel": true,
+      "destaque": false,
+      "ordem": 1783802656904
     }
   ]
 }
