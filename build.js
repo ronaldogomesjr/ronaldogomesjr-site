@@ -346,7 +346,13 @@ for (const config of conceptPages) {
 // Buscadores e redes sociais: descrição da página inicial, URL canônica,
 // versões equivalentes em PT/EN, prévia de compartilhamento e sitemap.
 const siteURL = "https://www.ronaldogomesjr.com";
-const shareImage = `${siteURL}/assets/compartilhamento.png`;
+// Cada eixo tem a sua imagem de compartilhamento; as outras páginas usam a da página inicial.
+const shareImages = {
+  "/pt/design/": "design",
+  "/pt/tecnologia-digital/": "tecnologia-digital",
+  "/pt/educacao-linguistica/": "educacao-linguistica"
+};
+const shareImage = (ptURL) => `${siteURL}/assets/compartilhar-${shareImages[ptURL] || "inicio"}.png`;
 
 const routes = [
   ["/pt/", "/en/"],
@@ -381,7 +387,7 @@ function headTags(html, url, ptURL, enURL, lang) {
   <meta property="og:url" content="${siteURL}${url}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${shareImage}" />
+  <meta property="og:image" content="${shareImage(ptURL)}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
