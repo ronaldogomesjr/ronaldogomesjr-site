@@ -13,7 +13,10 @@ Lattes: Academicons 1.9.5, de James Walsh e colaboradores. Licença SIL Open Fon
   https://openfontlicense.org/open-font-license-official-text/
   Coordenadas arredondadas para uma casa decimal. Plataforma Lattes é marca do CNPq.
 
-Somos UFMG: sem ícone próprio; o rodapé mostra o nome.
+Somos UFMG: símbolo do próprio portal, redesenhado em vetor a partir de
+  https://somos.ufmg.br/logo-somos.jpg, em uma só cor. O contorno entre os quatro
+  setores substitui as quatro cores do original. Sem licença publicada no portal;
+  o símbolo pertence ao Somos UFMG (CTIT/UFMG e Imana Tecnologia).
 
 ----------------------------------------------------------------------
 Tabler Icons
