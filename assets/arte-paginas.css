@@ -14,6 +14,20 @@
 .arte-pagina--caracteres { height: 380px; margin-top: 28px; }
 @media (max-width: 760px) { .arte-pagina--caracteres { height: 430px; margin-top: 18px; } }
 
+/* O campo da palavra, no fim do texto de "Concepção visual". */
+.palavra-base64 { display: grid; gap: 8px; margin-top: 22px; }
+.palavra-base64[hidden], .palavra-base64 [hidden] { display: none; }
+.palavra-base64 label { color: var(--ink); font-size: var(--t-apoio); }
+.palavra-base64__linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; }
+.palavra-base64 input {
+  width: min(100%, 260px); min-height: 44px; padding: 6px 2px; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0;
+  background: none; color: var(--ink); font: inherit; font-size: var(--t-obra);
+}
+.palavra-base64 input::placeholder { color: var(--muted); opacity: 1; }
+.palavra-base64 input:focus-visible { border-bottom-color: transparent; outline: 2px solid var(--ink); outline-offset: 3px; }
+.palavra-base64 output { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-size: var(--t-obra); font-weight: 600; }
+html body .section-row .palavra-base64 p { margin: 0; color: var(--muted); font-size: var(--t-rodape); }
+
 /* Contato: ao lado do título, sem ocupar espaço. */
 .arte-pagina--contato { height: 0; pointer-events: none; }
 .arte-pagina--contato canvas { position: absolute; right: 0; top: -16px; width: min(190px, 44%); height: 68px; }

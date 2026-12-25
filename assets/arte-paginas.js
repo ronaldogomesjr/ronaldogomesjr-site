@@ -6,6 +6,7 @@
     livros         os dez algarismos, um para cada volume
     sobre          uma linha sinuosa, com um ponto maior para cada ano citado em "Formação e atuação"
     caracteres     em Sobre, abaixo de "Concepção visual": a rede à deriva, em que os 64 pontos viram os 64 caracteres e voltam; tem botão de pausa
+                   Com uma palavra no campo, os pontos a escrevem em base64. O texto não sai da página nem é guardado.
     contato        os pontos chegam dispersos, como na página inicial, e se reúnem em um envelope pequeno
     404            os três algarismos do erro e os quatro caracteres em que a base64 os transforma; tem botão de pausa
   Uso: <canvas data-pagina="..." data-codigo="..." data-dados="...">, montado em build.js.
@@ -93,6 +94,12 @@
     };
   }
 
+  // Para escrever em linha: a altura do centro de cada caractere sobre a linha de base e a sua largura, em milésimos do corpo, na ordem da base64.
+  const CENTRO = [356,352,352,352,352,352,352,352,352,255,352,352,352,352,352,352,248,352,352,352,348,355,355,352,352,356,248,375,246,375,246,382,136,378,358,244,378,378,250,250,246,136,136,249,248,296,244,247,247,244,124,247,326,334,330,278,367,278,368,278,336,278,256,354];
+  const LARGURA = [658,534,552,651,520,499,591,715,288,281,675,494,892,718,682,533,712,603,473,591,707,675,998,693,667,522,472,536,418,523,434,338,477,593,280,210,581,280,873,593,479,536,515,411,354,354,568,540,811,539,550,412,504,405,467,420,500,398,476,463,464,477,515,389];
+  // A palavra em UTF-8, para os acentos valerem, e então em base64.
+  const emBase64 = (texto) => btoa(String.fromCharCode(...new TextEncoder().encode(texto.normalize('NFC'))));
+
   const CENAS = {
     // Os 64 caracteres em ordem, sobre o fio que já divide a página.
     titulo({ codigo }) {
@@ -130,14 +137,54 @@
     // Os pontos se abrem um a um, na ordem da base64; por alguns segundos, os 64 são caracteres; depois voltam a ser pontos, na mesma ordem.
     caracteres() {
       const CICLO = 22, ABRE = 1, FECHA = 13, ONDA = 7, corpo = (g) => limita(g.w / 40, 17, 25);
+      /*
+        A palavra: cada ponto só existe uma vez. O primeiro uso de um caractere é o próprio ponto, que vai até a linha;
+        as repetições saem dele, mais claras. O sinal "=" só completa o tamanho e não é um dos 64: não sai de nenhum ponto.
+      */
+      let codigo = [], letras = [], alto = 0, corpoLinha = 24, ativo = 0; const vai = new Array(N).fill(0), alvo = new Array(N).fill(null), LADO = LUGARES.map((l) => (l[1] < 0 ? -1 : 1));
+      const largo = (x) => (x === '=' ? 520 : LARGURA[CARACTERES[doNome(x)]]) + 170;
+      function compoe(g) { // o maior corpo em que o código cabe; a linha só quebra depois de um grupo de quatro
+        if (!codigo.length) return;
+        for (corpoLinha = Math.min(40, g.w / 11); ; corpoLinha -= 1) {
+          const linhas = [[]]; let soma = 0;
+          for (let i = 0; i < codigo.length; i += 4) { const q = codigo.slice(i, i + 4), l = q.reduce((n, x) => n + largo(x), 0) * corpoLinha / 1000; if (soma && soma + l > g.w - 12) { linhas.push([]); soma = 0; } linhas.at(-1).push(...q.map((x, n) => [x, i + n])); soma += l; }
+          alto = linhas.length * corpoLinha * 1.35; if (alto > g.h * .5 && corpoLinha > 15) continue;
+          linhas.forEach((linha, n) => { let x = -linha.reduce((m, [q]) => m + largo(q), 0) / 2; const y = (n - (linhas.length - 1) / 2) * corpoLinha * 1.35 + corpoLinha * .3; for (const [q, i] of linha) { letras[i].x = (x + largo(q) / 2) * corpoLinha / 1000; letras[i].y = y - (q === '=' ? 300 : CENTRO[CARACTERES[letras[i].k]]) * corpoLinha / 1000; x += largo(q); } });
+          return;
+        }
+      }
       return {
         fim: 0, inicio: 11, ponto: 1, corpo,
+        escreve(texto, g) {
+          codigo = [...(texto && emBase64(texto))]; const antes = letras, vistos = new Set();
+          letras = codigo.map((x, i) => { const k = doNome(x), nova = k < 0 || vistos.has(k); vistos.add(k); return { q: x, k, nova, u: antes[i] && antes[i].q === x && antes[i].nova === nova ? antes[i].u : 0 }; });
+          compoe(g);
+        },
+        mede(tela, g) { compoe(g); },
+        corpoDe: (k, g) => mistura(corpo(g), corpoLinha, suave(vai[k])), solta: (k) => 1 - suave(vai[k]),
+        forca: (k) => mistura(1, .5, suave(ativo) * (1 - suave(vai[k]))),
+        // dt infinito põe tudo no lugar de uma vez: é o que acontece com a arte em pausa.
+        avanca(dt) {
+          const anda = (v, a, dura) => (a > v ? Math.min(a, v + dt / dura) : Math.max(a, v - dt / dura)); ativo = anda(ativo, +!!codigo.length, .8);
+          for (let k = 0; k < N; k++) { const l = letras.find((q) => q.k === k && !q.nova), fica = 1 - Math.exp(-dt * 8); if (l) alvo[k] = alvo[k] && vai[k] > 0 ? [mistura(alvo[k][0], l.x, fica), mistura(alvo[k][1], l.y, fica)] : [l.x, l.y]; vai[k] = anda(vai[k], +!!l, .9); }
+          for (const l of letras) if (l.nova && (l.k < 0 || vai[l.k] > .7)) l.u = anda(l.u, 1, .7);
+        },
         todos(t, g) {
           const m = corpo(g) * .75, X = g.w / 2 - m, Y = g.h / 2 - m, freia = (x, L) => { const l = L * .8, s = Math.abs(x) - l; return s > 0 ? Math.sign(x) * (l + (L - l) * Math.tanh(s / (L - l))) : x; };
-          return afasta(LUGARES.map((l, k) => [(l[0] + .1 * vaga(k, t, 0)) * g.w * .48, (l[1] + .1 * vaga(k, t, 1)) * g.h * .46]), 1, (p) => { p[0] = freia(p[0], X); p[1] = freia(p[1], Y); }, 7, corpo(g) * 1.35);
+          const a = suave(ativo), B = Math.min(alto / 2 + 22, Y * .8), abre = (y, k) => mistura(y, LADO[k] * (B + Math.max(0, LADO[k] * y) * (Y - B) / Y), a); // com uma palavra, os outros pontos deixam o meio livre
+          const P = afasta(LUGARES.map((l, k) => [(l[0] + .1 * vaga(k, t, 0)) * g.w * .48, abre((l[1] + .1 * vaga(k, t, 1)) * g.h * .46, k)]), 1, (p, k) => { p[0] = freia(p[0], X); p[1] = freia(p[1], Y); if (a) p[1] = LADO[k] * Math.max(LADO[k] * p[1], mistura(-Y, B, a)); }, 7, corpo(g) * mistura(1.35, .9, a));
+          return P.map((p, k) => (vai[k] ? [mistura(p[0], alvo[k][0], suave(vai[k])), mistura(p[1], alvo[k][1], suave(vai[k]))] : p));
         },
-        letra: (k, t) => { const s = resto(t, CICLO), d = CARACTERES[k] / (N - 1) * ONDA; return suave((s - ABRE - d) / .8) * (1 - suave((s - FECHA - d) / .8)); },
-        linhas(c, P, t, g) { ligacoes(c, P, g, limita(g.w * .13, 62, 118)); }
+        letra: (k, t) => { const s = resto(t, CICLO), d = CARACTERES[k] / (N - 1) * ONDA; return Math.max(suave((s - ABRE - d) / .8) * (1 - suave((s - FECHA - d) / .8)) * (1 - suave(ativo)), suave((vai[k] - .2) / .5)); },
+        linhas(c, P, t, g) { ligacoes(c, P, g, limita(g.w * .13, 62, 118), (i, j) => (1 - vai[i]) * (1 - vai[j]) * (LADO[i] === LADO[j] ? 1 - ativo * .4 : 1 - ativo)); },
+        depois(c, P, t, g) {
+          for (const l of letras) {
+            if (!l.nova || !l.u) continue; const u = suave(l.u);
+            if (l.k < 0) { const e = corpoLinha * .23; c.globalAlpha = .6 * u; c.strokeStyle = `rgb(${g.cor.linha})`; c.lineWidth = corpoLinha * .065; for (const d of [-.1, .1]) traco(c, [[l.x - e, l.y + d * corpoLinha], [l.x + e, l.y + d * corpoLinha]]); continue; }
+            const e = corpoLinha / 1000; c.save(); c.translate(mistura(P[l.k][0], l.x, u), mistura(P[l.k][1], l.y, u)); c.scale(e, e); c.globalAlpha = .62 * Math.min(1, u * 3); c.fillStyle = g.cor.eixos[l.k % 3]; c.fill(GLIFOS[l.k].forma); c.restore();
+          }
+          c.globalAlpha = 1;
+        }
       };
     },
     // Um envelope pequeno, só o contorno e a aba.
@@ -190,21 +237,21 @@
       if (cena.linhas) cena.linhas(c, P, t, g);
       const us = TIPOS.map((_, k) => (cena.letra ? cena.letra(k, t, g) : 0));
       TIPOS.map((_, k) => k).sort((a, b) => us[a] - us[b]).forEach((k) => { // as letras por cima
-        const u = us[k], [x, y] = P[k], r = TAMANHOS[k] * z * (cena.vulto ? cena.vulto(k, t) : 1), glifo = GLIFOS[k];
-        c.globalAlpha = 1; c.fillStyle = g.cor.fundo; c.beginPath(); c.arc(x, y, mistura(r, Math.max(r, glifo.meia * corpo + 2), u), 0, TAU); c.fill();
+        const u = us[k], [x, y] = P[k], r = TAMANHOS[k] * z * (cena.vulto ? cena.vulto(k, t) : 1), glifo = GLIFOS[k], corpoK = cena.corpoDe ? cena.corpoDe(k, g) : corpo, forca = cena.forca ? cena.forca(k) : 1;
+        c.globalAlpha = 1; c.fillStyle = g.cor.fundo; c.beginPath(); c.arc(x, y, mistura(r, Math.max(r, glifo.meia * corpo + 2), u) * (cena.solta ? cena.solta(k) : 1), 0, TAU); c.fill(); c.globalAlpha = forca;
         c.fillStyle = c.strokeStyle = g.cor.eixos[k % 3]; c.lineWidth = Math.max(1, 1.8 * z);
         const R = r * suave(1 - u * 1.4);
         if (R > .3) {
           c.beginPath(); c.arc(x, y, R, 0, TAU); if (TIPOS[k] === ALGARISMO) c.stroke(); else c.fill();
           if (TIPOS[k] >= MAIS && u < .05) { const e = r * .56; c.globalAlpha = 1; c.strokeStyle = g.cor.fundo; c.lineWidth = r * .3; if (TIPOS[k] === MAIS) { traco(c, [[x - e, y], [x + e, y]]); traco(c, [[x, y - e], [x, y + e]]); } else traco(c, [[x - e * .5, y + e], [x + e * .5, y - e]]); }
         }
-        if (u > .02) { const n = suave((u - .2) / .8), e = corpo * mistura(.3, 1, n) / 1000; c.save(); c.translate(x, y); c.scale(e, e); c.globalAlpha = n; c.fill(glifo.forma); c.restore(); }
+        if (u > .02) { const n = suave((u - .2) / .8), e = corpoK * mistura(.3, 1, n) / 1000; c.save(); c.translate(x, y); c.scale(e, e); c.globalAlpha = n * forca; c.fill(glifo.forma); c.restore(); }
       });
-      c.globalAlpha = 1;
+      c.globalAlpha = 1; if (cena.depois) cena.depois(c, P, t, g);
     }
     function passo(ms) {
-      quadro = 0; if (!visivel) return; const dt = Math.min(.05, (ms - antes) / 1000 || 0); antes = ms;
-      const andando = !pausado && (continua || t < cena.fim); if (andando) t += dt;
+      quadro = 0; if (!visivel) return; const dt = limita((ms - antes) / 1000 || 0, 0, .05); antes = ms;
+      const andando = !pausado && (continua || t < cena.fim); if (andando) t += dt; if (cena.avanca && andando) cena.avanca(dt);
       desenha(); if (andando) quadro = requestAnimationFrame(passo);
     }
     const anda = () => { if (!quadro && visivel) { antes = performance.now(); quadro = requestAnimationFrame(passo); } };
@@ -212,6 +259,12 @@
     new IntersectionObserver((e) => { visivel = e.at(-1).isIntersecting; anda(); }, { threshold: [0, .6] }).observe(tela);
     document.addEventListener('tema', () => { g.cor = paleta(); desenha(); });
 
+    const campo = cena.escreve && document.querySelector('.palavra-base64');
+    if (campo) {
+      const entrada = campo.querySelector('input'), saida = campo.querySelector('output'), nota = campo.querySelector('[data-igual]'), repete = campo.querySelector('[data-repete]'); campo.hidden = false;
+      const escreve = () => { const texto = entrada.value.trim(), codigo = texto && emBase64(texto); saida.textContent = codigo; nota.hidden = !codigo.includes('='); repete.hidden = !/([^=]).*\1/.test(codigo); cena.escreve(texto, g); if (pausado) { cena.avanca(Infinity); desenha(); } else anda(); };
+      entrada.addEventListener('input', escreve); addEventListener('pageshow', escreve); // ao voltar, o navegador pode devolver o texto ao campo
+    }
     if (continua) {
       const botao = document.createElement('button'); botao.type = 'button'; botao.className = 'arte-pausa';
       botao.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10"/><path class="arte-pausa__pausar" d="M8.7 7.6v6.8M13.3 7.6v6.8"/><path class="arte-pausa__seguir" d="M9 7.4l5.4 3.6L9 14.6z"/></svg>';

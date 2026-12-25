@@ -553,6 +553,18 @@ function yearsIn(html, heading) {
   const section = html.split('<article class="section-row">').find((part) => heading.test((part.match(/<h2>([\s\S]*?)<\/h2>/) || [])[1] || "")) || "";
   return [...new Set(section.replace(/<[^>]*>/g, " ").match(/\b(?:19|20)\d\d\b/g) || [])].sort().join(",");
 }
+// O campo da palavra em base64, em Sobre. Fica oculto sem JavaScript, e o texto digitado não sai da página.
+const wordField = (i) => {
+  const [label, example, privacy, repeated, padding] = [
+    ["Escreva uma palavra e veja como ela fica em base64", "ex.: língua", "O texto fica só no seu navegador.", "As letras mais claras saem de um ponto já usado.", "O sinal = só completa o tamanho do código e não é um dos 64 caracteres."],
+    ["Type a word and see it in base64", "e.g. língua", "The text stays in your browser.", "Lighter letters come from a dot already in use.", "The = sign only pads the code and is not one of the 64 characters."]
+  ][i];
+  return `<div class="palavra-base64" hidden>
+          <label for="palavra-base64">${label}</label>
+          <div class="palavra-base64__linha"><input id="palavra-base64" type="text" maxlength="24" placeholder="${example}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /><output for="palavra-base64"></output></div>
+          <p>${privacy} <span data-repete hidden>${repeated}</span> <span data-igual hidden>${padding}</span></p>
+        </div>`;
+};
 const beforeList = (html, art) => html.replace(/<section class="section-list/, (match) => `${art}\n  ${match}`);
 const beforeHero = (html, art) => html.replace(/<section class="page-hero/, (match) => `${art}
   ${match}`);
@@ -564,7 +576,7 @@ const afterMain = (html, art) => html.replace("</main>", () => `  ${art}\n</main
   for (const url of comTitulo) addPageArt(url, noTitulo, beforeList);
   addPageArt(["/pt/livros-didaticos/", "/en/textbooks/"][i], () => pageArt("livros", "regua", { dados: "12345,6789,0" }), beforeList);
   addPageArt(["/pt/sobre/", "/en/about/"][i], (title, html) => pageArt("sobre", "rede", { dados: yearsIn(html, /Formação e atuação|Education and position/) }), (html, art) => html.replace(/<section class="page-hero about-page-hero">/, (match) => `${match}\n    ${art}`));
-  addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("caracteres", "cena"), (html, art) => html.replace(/<h2>(?:Concepção visual|Visual concept)<\/h2>[\s\S]*?<\/article>/, (match) => `${match}\n    ${art}`));
+  addPageArt(["/pt/sobre/", "/en/about/"][i], () => pageArt("caracteres", "cena"), (html, art) => html.replace(/<h2>(?:Concepção visual|Visual concept)<\/h2>[\s\S]*?<\/article>/, (match) => `${match.replace(/<\/div>\s*<\/article>$/, () => `${wordField(i)}\n      </div>\n    </article>`)}\n    ${art}`));
   addPageArt(["/pt/contato/", "/en/contact/"][i], () => pageArt("contato", "titulo"), beforeHero);
 });
 addPageArt("404.html", () => pageArt("404", "cena", { codigo: semPreencher("404") }), afterMain);
