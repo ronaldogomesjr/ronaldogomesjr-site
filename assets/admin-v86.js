@@ -140,6 +140,14 @@
     ["ordem", "number", "Ordem"]
   ];
 
+  // Seções 5 e 6: só a página Sobre as usa.
+  const aboutSectionFields = [5, 6].flatMap(number => [
+    [`section${number}_title_pt`, "text", `Seção ${number} — título em português`],
+    [`section${number}_title_en`, "text", `Seção ${number} — título em inglês`],
+    [`section${number}_text_pt`, "textarea", `Seção ${number} — texto em português`],
+    [`section${number}_text_en`, "textarea", `Seção ${number} — texto em inglês`]
+  ]);
+
   function pageCollection(pageId, label, extraFields = []) {
     return {
       mode: "page-singleton",
@@ -331,7 +339,7 @@
       ordem: 23
     }),
     "page-livros-didaticos": pageCollection("livros-didaticos", "página: livros didáticos / textbooks"),
-    "page-sobre": pageCollection("sobre", "página: sobre / about", aboutPhotoFields),
+    "page-sobre": pageCollection("sobre", "página: sobre / about", [...aboutSectionFields, ...aboutPhotoFields]),
     "page-contato": pageCollection("contato", "página: contato / contact"),
     "page-design": pageCollection("design", "página: design / design"),
     "page-tecnologia-digital": pageCollection("tecnologia-digital", "página: tecnologia digital / digital technology"),
