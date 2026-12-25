@@ -30,6 +30,8 @@ Thumbs.db
 __MACOSX/
 
 # Skills restored from skills-lock.json (npx skills@1.12.2 install)
-.claude/skills/design-taste-frontend/
-.claude/skills/taste-copywriting/
+.agents/skills/design-taste-frontend
+.agents/skills/taste-copywriting
+.claude/skills/design-taste-frontend
+.claude/skills/taste-copywriting
 .taste-skill/
