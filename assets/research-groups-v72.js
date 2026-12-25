@@ -43,7 +43,7 @@
   async function render() {
     const host = document.querySelector("[data-research-groups-host]");
     const list = document.querySelector("[data-research-groups-list]");
-    if (!host || !list) return;
+    if (!host || !list || list.hasAttribute("data-pronto")) return;
 
     const lang = host.getAttribute("data-lang") === "en" ? "en" : "pt";
 

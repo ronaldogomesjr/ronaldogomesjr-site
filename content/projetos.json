@@ -18,7 +18,8 @@
       "link": "https://wun.ac.uk/wun/research/view/critical-ai-literacies-in-language-education-building-with-design-justice/",
       "titulo": "Critical AI Literacies in Language Education: Building with Design Justice",
       "descricao": "Projeto internacional apoiado pela Worldwide Universities Network (WUN), voltado à investigação dos usos, percepções e impactos da inteligência artificial na educação linguística. A pesquisa analisa como estudantes e professores interagem com ferramentas de IA em diferentes contextos linguísticos, culturais e socioeconômicos, com atenção a questões de acesso, desigualdade, autoria, viés e justiça. Orientado pelos princípios do Design Justice, o projeto compreende a IA como um sistema sociotécnico e busca contribuir para práticas mais críticas, éticas e inclusivas no ensino e na aprendizagem de línguas.",
-      "parceiros": "UFMG, University of Leeds, Tecnológico de Monterrey, University of Sousse"
+      "parceiros": "UFMG, University of Leeds, Tecnológico de Monterrey, University of Sousse",
+      "eixo_linguistica": true
     },
     {
       "titulo_pt": "Tecnologias e Design na Educação de Línguas",
@@ -34,7 +35,8 @@
       "link_en": "#",
       "visivel": false,
       "destaque": false,
-      "ordem": 2
+      "ordem": 2,
+      "eixo_design": true
     },
     {
       "titulo_pt": "sabIA - Saberes sobre Inteligência Artificial para a Aprendizagem de Línguas",
@@ -50,7 +52,8 @@
       "link_en": "https://sabia-ufmg.vercel.app/",
       "visivel": false,
       "destaque": false,
-      "ordem": 3
+      "ordem": 3,
+      "eixo_tecnologia": true
     },
     {
       "titulo_pt": "",

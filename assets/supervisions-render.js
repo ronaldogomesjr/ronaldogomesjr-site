@@ -94,6 +94,6 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-supervisions]').forEach(render);
+    document.querySelectorAll('[data-supervisions]:not([data-pronto])').forEach(render);
   });
 })();

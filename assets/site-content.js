@@ -26,6 +26,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
+    const ready = document.querySelector('.main-nav');
+    if (ready && ready.hasAttribute('data-pronto')) return;
+
     try {
       const lang = currentLang();
       const site = await loadJSON('/content/site.json');

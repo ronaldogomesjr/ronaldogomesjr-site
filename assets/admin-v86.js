@@ -58,6 +58,16 @@
     ["ordem", "number", "Ordem"]
   ];
 
+  // Obras e projetos marcados aparecem em "trabalhos relacionados", na página de cada eixo.
+  const axisFields = [
+    ["eixo_design", "checkbox", "Mostrar no eixo design"],
+    ["eixo_tecnologia", "checkbox", "Mostrar no eixo tecnologia digital"],
+    ["eixo_linguistica", "checkbox", "Mostrar no eixo educação linguística"]
+  ];
+  const axisValues = (...items) => Object.fromEntries(
+    axisFields.map(([name]) => [name, items.some(item => Boolean(item && item[name]))])
+  );
+
   const publicationFields = [
     ["ano", "text", "Ano"],
     ["titulo", "text", "Título"],
@@ -66,6 +76,7 @@
     ["link", "text", "Hiperlink externo"],
     ["visivel", "checkbox", "Visível no site"],
     ["destaque", "checkbox", "Destaque"],
+    ...axisFields,
     ["ordem", "number", "Ordem automática/manual"]
   ];
 
@@ -79,6 +90,7 @@
     ["imagem", "image-upload", "Capa do livro"],
     ["visivel", "checkbox", "Visível no site"],
     ["destaque", "checkbox", "Destaque"],
+    ...axisFields,
     ["ordem", "number", "Ordem automática/manual"]
   ];
 
@@ -464,6 +476,7 @@
         ["link_en", "text", "Hiperlink da versão em inglês"],
         ["visivel", "checkbox", "Visível nas duas versões do site"],
         ["destaque", "checkbox", "Destaque"],
+        ...axisFields,
         ["ordem", "number", "Ordem"]
       ],
       blank: {
@@ -978,6 +991,7 @@
         visivel: projectVisibility(item),
         visibilidade_definida: item.visibilidade_definida === true,
         destaque: Boolean(item.destaque),
+        ...axisValues(item),
         ordem: Number(item.ordem || 999)
       };
     }
@@ -998,6 +1012,7 @@
       visivel: projectVisibility(item),
       visibilidade_definida: item.visibilidade_definida === true,
       destaque: Boolean(item.destaque),
+      ...axisValues(item),
       ordem: Number(item.ordem || 999)
     };
   }
@@ -1078,6 +1093,7 @@
           visivel: visibleValues.length ? visibleValues.some(Boolean) : false,
           visibilidade_definida: Boolean(ptItem.visibilidade_definida || enItem.visibilidade_definida),
           destaque: Boolean(ptItem.destaque || enItem.destaque),
+          ...axisValues(ptItem, enItem),
           ordem: Math.min(Number(ptItem.ordem || 999), Number(enItem.ordem || 999))
         }
       });

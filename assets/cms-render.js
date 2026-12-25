@@ -310,6 +310,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("[data-cms]").forEach(renderList);
+    document.querySelectorAll("[data-cms]:not([data-pronto])").forEach(renderList);
   });
 })();

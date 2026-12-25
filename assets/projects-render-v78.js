@@ -123,6 +123,9 @@
       button.textContent = lang === "en" ? (open ? "Read less" : "Read more") : (open ? "Ler menos" : "Ler mais");
     });
 
+    // Lista já gravada na página pelo build: só o "Ler mais" depende do navegador.
+    if (element.hasAttribute("data-pronto")) return;
+
     try {
       const response = await fetch(`/content/projetos.json?v=${Date.now()}`, {
         cache: "no-store"

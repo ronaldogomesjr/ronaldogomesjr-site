@@ -67,6 +67,7 @@
   }
 
   async function render(element) {
+    if (element.hasAttribute("data-pronto")) return;
     const lang = element.dataset.lang || "pt";
     element.innerHTML = lang === "en"
       ? '<p class="cms-message">Loading academic books...</p>'

@@ -18,7 +18,7 @@
   document.addEventListener('DOMContentLoaded', async function () {
     const keywordsEl = document.querySelector('[data-home-keywords]');
     const introEl = document.querySelector('[data-home-intro]');
-    if (!keywordsEl || !introEl) return;
+    if (!keywordsEl || !introEl || introEl.hasAttribute('data-pronto')) return;
 
     const lang = document.documentElement.lang && document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'pt';
 

@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { prerender } = require("./prerender");
 
 const root = __dirname;
 const out = path.join(root, "public");
@@ -235,9 +236,46 @@ for (const filePath of [...walkHtml(path.join(out, "pt")), ...walkHtml(path.join
 }
 
 
+const publicationsData = readJSON(path.join(root, "content", "publicacoes.json"), { items: [] });
+const projectsData = readJSON(path.join(root, "content", "projetos.json"), { items: [] });
+
+// Páginas dos eixos: obras e projetos marcados no painel com "Mostrar no eixo".
+function relatedHTML(axis, lang) {
+  const works = (publicationsData.items || [])
+    .filter((item) => item && item[axis] === true && item.visivel !== false && String(item.titulo || "").trim())
+    .sort((a, b) => Number(b.ano || 0) - Number(a.ano || 0) || Number(b.ordem || 0) - Number(a.ordem || 0))
+    .map((item) => {
+      const url = String(item.link || "").trim();
+      return {
+        title: String(item.titulo).replace(/\s+/g, " ").trim().replace(/\.$/, ""),
+        url: /^https?:/i.test(url) ? url : "",
+        meta: workMeta(item, lang)
+      };
+    });
+  const projects = (projectsData.items || [])
+    .filter((item) => item && item[axis] === true && !(item.visibilidade_definida === true && item.visivel === false))
+    .map((item) => ({
+      title: field(item, "titulo", lang).trim() || field(item, "titulo", lang === "en" ? "pt" : "en").trim(),
+      url: lang === "en" ? "/en/projects/" : "/pt/projetos/",
+      meta: [lang === "en" ? "Project" : "Projeto", item.ano_inicio && `${item.ano_inicio}–${item.ano_fim || ""}`].filter(Boolean).join(", ")
+    }))
+    .filter((item) => item.title);
+  const items = [...works, ...projects];
+  if (!items.length) return "";
+  return `
+  <section class="concept-perspective concept-related">
+    <div class="concept-perspective-heading"><h2>${lang === "en" ? "related work" : "trabalhos relacionados"}</h2></div>
+    <ul>${items.map((item) => `
+      <li><h3>${linkHTML(item.title, item.url) || escapeHTML(item.title)}</h3><p>${escapeHTML(item.meta)}</p></li>`).join("")}
+    </ul>
+  </section>
+`;
+}
+
 const conceptPages = [
   {
     id: "design",
+    axis: "eixo_design",
     rootAttribute: "data-design-page",
     selectors: {
       title: ["data-design-title", "data-design-center-title"],
@@ -248,6 +286,7 @@ const conceptPages = [
   },
   {
     id: "tecnologia-digital",
+    axis: "eixo_tecnologia",
     rootAttribute: "data-tech-page",
     selectors: {
       title: ["data-tech-title"],
@@ -258,6 +297,7 @@ const conceptPages = [
   },
   {
     id: "educacao-linguistica",
+    axis: "eixo_linguistica",
     rootAttribute: "data-language-page",
     selectors: {
       title: ["data-language-title"],
@@ -295,6 +335,7 @@ for (const config of conceptPages) {
       }
     }
 
+    html = html.replace("</main>", () => `${relatedHTML(config.axis, lang)}</main>`);
     html = updateMeta(html, page, lang);
     fs.writeFileSync(filePath, html, "utf8");
     synchronized += 1;
@@ -348,8 +389,6 @@ function headTags(html, url, ptURL, enURL, lang) {
 }
 
 // Página inicial: trabalhos recentes.
-const publicationsData = readJSON(path.join(root, "content", "publicacoes.json"), { items: [] });
-
 // Usa os itens marcados como "Destaque" no painel. Sem nenhum, os três mais recentes.
 function recentWorks() {
   const items = (publicationsData.items || [])
@@ -359,18 +398,21 @@ function recentWorks() {
   return (featured.length ? featured : items).slice(0, 3);
 }
 
-function recentWorksHTML(lang) {
+function workMeta(item, lang) {
   const kinds = lang === "en"
     ? { capitulo: "Book chapter", livro_academico: "Book" }
     : { capitulo: "Capítulo", livro_academico: "Livro" };
+  return [kinds[item.tipo] || String(item.veiculo || "").trim(), item.ano].filter(Boolean).join(", ");
+}
+
+function recentWorksHTML(lang) {
   return recentWorks().map((item) => {
     const title = escapeHTML(String(item.titulo).trim());
     const url = String(item.link || "").trim();
     const heading = /^https?:/i.test(url)
       ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${title}</a>`
       : title;
-    const meta = [kinds[item.tipo] || String(item.veiculo || "").trim(), item.ano].filter(Boolean).join(", ");
-    return `<li><h3>${heading}</h3><p>${escapeHTML(meta)}</p></li>`;
+    return `<li><h3>${heading}</h3><p>${escapeHTML(workMeta(item, lang))}</p></li>`;
   }).join("");
 }
 
@@ -445,4 +487,18 @@ fs.writeFileSync(
   "utf8"
 );
 
-console.log(`Static site copied to /public; ${synchronized} dynamic pages synchronized.`);
+// Listas, menu e rodapé prontos no HTML (ver prerender.js).
+async function prerenderPages() {
+  let done = 0;
+  for (const filePath of routedFiles) {
+    try {
+      fs.writeFileSync(filePath, await prerender(fs.readFileSync(filePath, "utf8"), out), "utf8");
+      done += 1;
+    } catch (error) {
+      console.warn(`Aviso: ${path.relative(out, filePath)} será montada no navegador (${error.message}).`);
+    }
+  }
+  console.log(`Static site copied to /public; ${synchronized} dynamic pages synchronized; ${done} prerendered.`);
+}
+
+prerenderPages();

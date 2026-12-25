@@ -77,6 +77,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll('[data-cms="livros-didaticos"]').forEach(render);
+    document.querySelectorAll('[data-cms="livros-didaticos"]:not([data-pronto])').forEach(render);
   });
 })();

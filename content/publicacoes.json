@@ -48,7 +48,7 @@
       "tipo": "livro_academico",
       "ano": "2020",
       "titulo": "Pesquisa Narrativa: histórias sobre ensinar e aprender línguas",
-      "autores": "Ronaldo Corrêa GOMES JÚNIOR",
+      "autores": "Ronaldo Corrêa GOMES JÚNIOR (Org.)",
       "veiculo": "Pimenta Cultural",
       "link": "https://1drv.ms/b/c/995525e7eb0e6c9c/IQBDzwDYhihGT6rraUeB7lxUAVdaSWMjofUcTjaL2GsN0a4?e=LAV3RU",
       "visivel": true,
@@ -208,7 +208,8 @@
       "link": "https://seer.ufu.br/index.php/dominiosdelinguagem/article/view/73339",
       "visivel": true,
       "destaque": false,
-      "ordem": 1783724441789
+      "ordem": 1783724441789,
+      "eixo_design": true
     },
     {
       "tipo": "capitulo",
@@ -309,19 +310,21 @@
       "imagem": "/assets/uploads/livros-academicos/1783802340916-keywords.webp",
       "visivel": true,
       "destaque": false,
-      "ordem": 1783802273592
+      "ordem": 1783802273592,
+      "eixo_tecnologia": true
     },
     {
       "tipo": "livro_academico",
       "ano": "2024",
       "titulo": "Tecnologias digitais e aprendizagem de línguas além da sala  de aula",
-      "autores": "Ronaldo Corrêa GOMES JÚNIOR",
+      "autores": "Ronaldo Corrêa GOMES JÚNIOR (Org.)",
       "veiculo": "Mercado de Letras",
       "link": "https://1drv.ms/b/c/995525e7eb0e6c9c/IQC4ocT1ygxWTaKu7xG64EQ0AZo0J_MVh5aKjggleCs2fK8?e=7AcfLA",
       "imagem": "/assets/uploads/livros-academicos/1783802709413-alemdasaladeaula.webp",
       "visivel": true,
       "destaque": false,
-      "ordem": 1783802656905
+      "ordem": 1783802656905,
+      "eixo_tecnologia": true
     },
     {
       "tipo": "artigo",
@@ -332,7 +335,8 @@
       "link": "https://periodicos.ufmg.br/index.php/textolivre/article/view/47924",
       "visivel": true,
       "destaque": false,
-      "ordem": 1790100088845
+      "ordem": 1790100088845,
+      "eixo_linguistica": true
     },
     {
       "tipo": "capitulo",
@@ -343,7 +347,8 @@
       "link": "https://1drv.ms/b/c/995525e7eb0e6c9c/IQD94L3SkFPASbyuYe1TcEUcAdoaQgHnjb8ZX-_bYLYEBHA?e=nKgfPZ",
       "visivel": true,
       "destaque": false,
-      "ordem": 1795530772503
+      "ordem": 1795530772503,
+      "eixo_design": true
     },
     {
       "tipo": "capitulo",
@@ -354,7 +359,8 @@
       "link": "https://1drv.ms/b/c/995525e7eb0e6c9c/IQC4ocT1ygxWTaKu7xG64EQ0AZo0J_MVh5aKjggleCs2fK8?e=GgKhXp",
       "visivel": true,
       "destaque": false,
-      "ordem": 1795610977964
+      "ordem": 1795610977964,
+      "eixo_linguistica": true
     },
     {
       "tipo": "capitulo",
@@ -365,7 +371,8 @@
       "link": "https://1drv.ms/b/c/995525e7eb0e6c9c/IQC4ocT1ygxWTaKu7xG64EQ0AZo0J_MVh5aKjggleCs2fK8?e=GgKhXp",
       "visivel": true,
       "destaque": false,
-      "ordem": 1795611225814
+      "ordem": 1795611225814,
+      "eixo_design": true
     },
     {
       "tipo": "artigo",
@@ -376,7 +383,8 @@
       "link": "https://periodicos.ufjf.br/index.php/veredas/article/view/53099",
       "visivel": true,
       "destaque": false,
-      "ordem": 1796989784136
+      "ordem": 1796989784136,
+      "eixo_tecnologia": true
     },
     {
       "tipo": "artigo",
@@ -387,7 +395,8 @@
       "link": "https://www.castledown.com/journals/tltl/article/view/tltl.2026.103589",
       "visivel": true,
       "destaque": false,
-      "ordem": 1796990042987
+      "ordem": 1796990042987,
+      "eixo_linguistica": true
     }
   ]
 }

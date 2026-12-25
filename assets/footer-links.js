@@ -50,7 +50,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', async function () {
-    const footers = document.querySelectorAll('[data-site-footer]');
+    const footers = document.querySelectorAll('[data-site-footer]:not([data-pronto])');
     if (!footers.length) return;
 
     try {
