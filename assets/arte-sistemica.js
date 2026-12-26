@@ -385,7 +385,7 @@
         antes = atual = 'inicial'; parte = 1.1;
         try {
           const m = JSON.parse(sessionStorage.getItem('arte-mae')); sessionStorage.removeItem('arte-mae');
-          if (m && Date.now() - m.quando < 8000 && m.pontos.length === N) { t = m.t; mala = m; parte = .7; textos = [...document.querySelectorAll('.concept-copy h1, .concept-copy p, .concept-perspective')]; ve(); }
+          if (m && Date.now() - m.quando < 8000 && m.pontos.length === N) { t = m.t; mala = m; parte = .7; textos = [...document.querySelectorAll('.concept-back, .concept-copy h1, .concept-copy p, .concept-perspective')]; ve(); }
         } catch { /* sem armazenamento */ }
         if (!mala) document.documentElement.classList.remove('mae-chega');
       },

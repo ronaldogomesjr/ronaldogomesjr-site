@@ -335,6 +335,9 @@ for (const config of conceptPages) {
       }
     }
 
+    // Volta discreta à página inicial, acima do título. A seta fica em assets/arte-sistemica.css.
+    html = html.replace(/(<div class="page-hero [^"]*concept-copy[^"]*">\s*)(<h1\b)/, (match, open, heading) =>
+      `${open}<a class="concept-back" href="/${lang}/">${lang === "en" ? "home" : "início"}</a>\n      ${heading}`);
     html = html.replace("</main>", () => `${relatedHTML(config.axis, lang)}</main>`);
     html = updateMeta(html, page, lang);
     fs.writeFileSync(filePath, html, "utf8");

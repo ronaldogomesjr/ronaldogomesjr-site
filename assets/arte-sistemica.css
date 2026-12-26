@@ -93,10 +93,27 @@ body .concept-page .concept-perspective { margin-top: 28px !important; }
   html body .intro-copy p { font-size: 1rem !important; line-height: 1.5 !important; }
 }
 
+/* Volta à página inicial: a seta dos eixos, no sentido contrário. No computador
+   fica no espaço livre acima do título, que não sai do lugar. */
+body .concept-page .concept-copy.page-hero { position: relative; }
+.concept-back {
+  position: absolute; bottom: 100%; left: 0; display: inline-flex; align-items: center; min-height: 44px; padding-left: 1.4em;
+  font: 400 var(--t-apoio)/1.4 var(--sans); color: rgba(255, 253, 247, .84);
+  text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: color .3s, text-decoration-color .3s;
+}
+.concept-back::before { content: "←"; content: "←" / ""; position: absolute; left: 0; transition: transform .3s ease; }
+.concept-back:hover, .concept-back:focus-visible { color: #fffdf7; text-decoration-color: currentColor; }
+.concept-back:hover::before, .concept-back:focus-visible::before { transform: translateX(-3px); }
+body .concept-page .concept-back:focus-visible { outline-offset: 0; }
+@media (max-width: 860px), (max-width: 1120px) and (orientation: portrait) {
+  .concept-back { position: relative; bottom: auto; justify-self: start; margin: -24px 0 -22px; }
+}
+@media (prefers-reduced-motion: reduce) { .concept-back, .concept-back::before { transition: none; } }
+
 /* Ao chegar da página inicial, a mãe começa onde estava; o texto que ficaria sob ela aparece quando os pontos saem dele.
    Se o desenho não puder rodar, a animação mostra o texto mesmo assim. */
-.mae-chega .concept-page :is(.concept-copy h1, .concept-copy p, .concept-perspective) { opacity: 0; animation: texto-aparece .4s 4.5s forwards; }
-.mae-chega .concept-page :is(.concept-copy h1, .concept-copy p, .concept-perspective).ja-aparece { opacity: 1; animation: none; transition: opacity .45s; }
+.mae-chega .concept-page :is(.concept-back, .concept-copy h1, .concept-copy p, .concept-perspective) { opacity: 0; animation: texto-aparece .4s 4.5s forwards; }
+.mae-chega .concept-page :is(.concept-back, .concept-copy h1, .concept-copy p, .concept-perspective).ja-aparece { opacity: 1; animation: none; transition: opacity .45s; }
 @keyframes texto-aparece { to { opacity: 1; } }
 
 /* Trabalhos relacionados, sob a perspectiva de cada eixo. */
